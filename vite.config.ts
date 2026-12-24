@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
         return mode === 'ios' ? html.replace(/<link[^>]+(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/g, '') : html;
       },
     }],
+    // Relative assets work at the GitHub Pages project path and inside the iOS bundle.
+    base: './',
     build: { outDir: mode === 'ios' ? 'dist-ios' : 'dist' },
     resolve: {
       alias: {

@@ -1,5 +1,5 @@
 import { isAppVisible, APP_VISIBILITY_EVENT } from './utils/appVisibility';
-import { isCompactViewport, shareBaseUrl } from './utils/platform';
+import { ATLAS_OPEN_URL_EVENT, isCompactViewport, shareBaseUrl, takePendingAtlasOpenUrl } from './utils/platform';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { ViewMode, GlobeLayerSettings, CityData } from './types';
 import { WORLD_CITIES } from './data/cities';
@@ -21,7 +21,8 @@ import { Dialog } from './components/Dialog';
 import { clampSimulationDate, stepUtcMonth, DEFAULT_INTERACTIONS } from './utils/globeInteraction';
 import { MobileControls } from './components/MobileControls';
 import type { MobileTool } from './components/MobileControls';
-import { createShareUrl, DEFAULT_LAYERS, readLocationView } from './utils/viewState';
+import { OpenInAppBanner } from './components/OpenInAppBanner';
+import { createShareUrl, DEFAULT_LAYERS, readAtlasOpenUrl, readLocationView } from './utils/viewState';
 
 export default function App() {
   const [interactionOptions, setInteractionOptions] = useState({ ...DEFAULT_INTERACTIONS });
@@ -91,9 +92,7 @@ export default function App() {
 
   // Follow shared links even when navigation only changes the URL fragment.
   useEffect(() => {
-    const restore = () => {
-      const state = readLocationView(window.location.href, WORLD_CITIES);
-      if (!state) return;
+    const apply = (state: NonNullable<ReturnType<typeof readLocationView>>) => {
       setTourProgress(null);
       setIsCityLocked(false); setIsSearchOpen(false); setIsNavigationOpen(false);
       setIsCityModalOpen(!!state.inspector);
@@ -109,8 +108,26 @@ export default function App() {
       setIsGroundSkyOpen(false);
       setShareUrl(null);
     };
+    const restore = () => {
+      const state = readLocationView(window.location.href, WORLD_CITIES);
+      if (state) apply(state);
+    };
+    const restoreOpenedUrl = (href: string) => {
+      const state = readAtlasOpenUrl(href, WORLD_CITIES);
+      if (state) apply(state);
+    };
+    const onNativeUrl = (event: Event) => {
+      const url = (event as CustomEvent<unknown>).detail;
+      if (typeof url === 'string') restoreOpenedUrl(url);
+    };
     window.addEventListener('hashchange', restore); window.addEventListener('popstate', restore);
-    return () => { window.removeEventListener('hashchange', restore); window.removeEventListener('popstate', restore); };
+    window.addEventListener(ATLAS_OPEN_URL_EVENT, onNativeUrl);
+    const pending = takePendingAtlasOpenUrl();
+    if (pending) restoreOpenedUrl(pending);
+    return () => {
+      window.removeEventListener('hashchange', restore); window.removeEventListener('popstate', restore);
+      window.removeEventListener(ATLAS_OPEN_URL_EVENT, onNativeUrl);
+    };
   }, []);
 
   // Compute Subsolar Point in real-time
@@ -276,6 +293,7 @@ export default function App() {
       {tourProgress !== null && <GlobeTour stops={tourStops} progress={tourProgress} reducedMotion={reducedMotion}
         currentDate={currentDate} onProgress={setTourProgress} onClose={closeTour} />}
       {tourProgress === null && <>
+      <OpenInAppBanner />
       <div className="desktop-chrome hidden lg:flex absolute top-24 left-4 z-20 flex-wrap gap-2 " style={{ right: viewMode === '3d-globe' && selectedCity ? '22.5rem' : '1rem' }}>
         <button onClick={() => setIsNavigationOpen(true)} className="shrink-0 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 cursor-pointer">Navigation</button>
         <button onClick={toggleCityLock} disabled={!selectedCity} aria-pressed={isCityLocked} title="Lock / unlock city (L)"

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { CityData } from '../types';
 import { getSolarMilestones, getSolarPosition, getSolarTimes } from '../utils/solarCalculator';
 import { clampSkyPitch, normalizeHeading, projectSkyPoint } from '../utils/skyProjection';
+import { stepUtcDays } from '../utils/globeInteraction';
 import { Dialog } from './Dialog';
 
 export function GroundSkyView({ city, currentDate, onUpdateDate, onClose }: {
@@ -113,7 +114,9 @@ export function GroundSkyView({ city, currentDate, onUpdateDate, onClose }: {
     }
   }, [size, view, position, paths, seasonal, horizonEvents]);
 
-  const shiftTime = (hours: number) => onUpdateDate(new Date(currentDate.getTime() + hours * 3600000));
+  const shiftTime = (hours: number) => onUpdateDate(hours % 24 === 0
+    ? stepUtcDays(currentDate, hours / 24)
+    : new Date(currentDate.getTime() + hours * 3600000));
   return (
     <Dialog title={`Ground-level sky · ${city.name}`} onClose={onClose}>
       <div className="flex flex-wrap justify-between items-center gap-3 mb-4">

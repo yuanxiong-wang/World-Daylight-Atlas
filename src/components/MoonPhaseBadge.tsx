@@ -148,7 +148,7 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
                   {lunar.daysToFullMoon === 0 ? 'Today' : `in ${lunar.daysToFullMoon}d`}
                 </span>
                 <span className="text-[9px] text-slate-400 block mt-0.5 font-sans">
-                  {lunar.nextFullMoonDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {lunar.nextFullMoonDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
                 </span>
               </div>
 
@@ -158,7 +158,7 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
                   {lunar.daysToNewMoon === 0 ? 'Today' : `in ${lunar.daysToNewMoon}d`}
                 </span>
                 <span className="text-[9px] text-slate-400 block mt-0.5 font-sans">
-                  {lunar.nextNewMoonDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {lunar.nextNewMoonDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
                 </span>
               </div>
             </div>

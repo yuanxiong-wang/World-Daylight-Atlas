@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canIdleDrift, findMagneticSnap, stepUtcMonth, unfoldCities } from '../src/utils/globeInteraction.ts';
-import { createCoordinateUrl, createShareUrl, DEFAULT_LAYERS, readLocationView } from '../src/utils/viewState.ts';
+import { canIdleDrift, findMagneticSnap, stepUtcDays, stepUtcMonth, unfoldCities } from '../src/utils/globeInteraction.ts';
+import { createAppOpenUrl, createCoordinateUrl, createShareUrl, DEFAULT_LAYERS, readAtlasOpenUrl, readLocationView } from '../src/utils/viewState.ts';
 
 test('month steps preserve UTC time, clamp month ends and supported year bounds', () => {
   assert.equal(stepUtcMonth(new Date('2024-01-31T09:37:12Z'), 1).toISOString(), '2024-02-29T09:37:12.000Z');
   assert.equal(stepUtcMonth(new Date('2026-03-31T09:37:12Z'), -1).toISOString(), '2026-02-28T09:37:12.000Z');
-  assert.equal(stepUtcMonth(new Date('2100-12-31T12:00Z'), 1).toISOString(), '2100-12-31T23:59:59.999Z');
-  assert.equal(stepUtcMonth(new Date('1900-01-01T00:00Z'), -1).toISOString(), '1900-01-01T00:00:00.000Z');
+  assert.equal(stepUtcMonth(new Date('2100-12-31T12:00Z'), 1).toISOString(), '2100-12-31T12:00:00.000Z');
+  assert.equal(stepUtcMonth(new Date('1900-01-01T12:00Z'), -1).toISOString(), '1900-01-01T12:00:00.000Z');
+  assert.equal(stepUtcDays(new Date('2100-12-31T15:30:00Z'), 1).toISOString(), '2100-12-31T15:30:00.000Z');
+  assert.equal(stepUtcDays(new Date('1900-01-01T15:30:00Z'), -1).toISOString(), '1900-01-01T15:30:00.000Z');
+  assert.equal(stepUtcDays(new Date('2026-06-21T04:00:00Z'), 1).toISOString(), '2026-06-22T04:00:00.000Z');
 });
 test('Fibonacci unfolding separates dense dots and leaves isolated locations unchanged', () => {
   const points = Array.from({ length: 8 }, (_, i) => ({ id: String(i), x: 250 + i * 0.2, y: 180 + i * 0.2 }));
@@ -42,18 +45,34 @@ test('idle drift waits thirty seconds and every user-suppression gate takes prio
 });
 test('coordinate links round-trip Unicode cities, zones and exact UTC instants', () => {
   const state = { city: { id: 'custom', name: '京都 ☀', country: 'Japan', lat: 35.0116, lng: 135.7681, timezone: 'Asia/Tokyo' }, date: new Date('2026-06-20T20:50:58.360Z'), view: '2d-map', layers: { ...DEFAULT_LAYERS } };
-  const link = createCoordinateUrl('https://mytest.ccwu.cc/?unrelated=1#old', state);
+  const link = createCoordinateUrl('https://yuanxiong-wang.github.io/World-Daylight-Atlas/?unrelated=1#old', state);
   assert.equal(new URL(link).hash, ''); assert.equal(new URL(link).searchParams.get('date'), state.date.toISOString());
   const restored = readLocationView(link);
   assert.equal(restored.inspector, true); assert.equal(restored.city.name, state.city.name); assert.equal(restored.city.timezone, 'Asia/Tokyo');
   assert.equal(restored.city.lat, state.city.lat); assert.equal(+restored.date, +state.date);
-  assert.deepEqual(readLocationView(createShareUrl('https://mytest.ccwu.cc/', state)), state);
-  assert.equal(readLocationView('https://mytest.ccwu.cc/?lat=0&lng=180&date=1900-01-01&inspector=0').inspector, false);
+  assert.deepEqual(readLocationView(createShareUrl('https://yuanxiong-wang.github.io/World-Daylight-Atlas/', state)), state);
+  assert.equal(readLocationView('https://yuanxiong-wang.github.io/World-Daylight-Atlas/?lat=0&lng=180&date=1900-01-01&inspector=0').inspector, false);
 });
 test('coordinate links reject malformed dates, duplicate coordinates, invalid zones and bounds', () => {
   for (const query of ['lat=&lng=0&date=2026-01-01', 'lat=91&lng=0&date=2026-01-01', 'lat=0&lng=181&date=2026-01-01',
     'lat=0&lat=1&lng=0&date=2026-01-01', 'lat=0&lng=0&date=2026-02-30', 'lat=0&lng=0&date=2026-01-01T12:00',
     'lat=0&lng=0&date=1800-01-01', 'lat=0&lng=0&date=2026-01-01&timezone=Invalid/Zone']) {
-    assert.equal(readLocationView(`https://mytest.ccwu.cc/?${query}`), null, query);
+    assert.equal(readLocationView(`https://yuanxiong-wang.github.io/World-Daylight-Atlas/?${query}`), null, query);
+  }
+});
+test('app links restore website snapshots and reject unrelated opened URLs', () => {
+  const state = { city: { id: 'custom', name: '京都 ☀', country: 'Japan', lat: 35.0116, lng: 135.7681, timezone: 'Asia/Tokyo' }, date: new Date('2026-06-20T20:50:58.360Z'), view: '2d-map', layers: { ...DEFAULT_LAYERS } };
+  const website = createShareUrl('https://yuanxiong-wang.github.io/World-Daylight-Atlas/', state);
+  const appLink = createAppOpenUrl(website);
+  assert.match(appLink, /^daylightatlas:\/\/view#atlas=/);
+  assert.deepEqual(readAtlasOpenUrl(appLink), state);
+  assert.deepEqual(readAtlasOpenUrl(website), state);
+  const coordinate = createCoordinateUrl('https://yuanxiong-wang.github.io/World-Daylight-Atlas/', state);
+  assert.equal(readAtlasOpenUrl(createAppOpenUrl(coordinate)).city.name, state.city.name);
+  assert.equal(createAppOpenUrl('https://yuanxiong-wang.github.io/World-Daylight-Atlas/'), 'daylightatlas://view');
+  assert.equal(readAtlasOpenUrl('https://mytest.ccwu.cc/#atlas=1'), null);
+  assert.equal(createAppOpenUrl('https://127.0.0.1:4173/' + new URL(website).hash).startsWith('daylightatlas://view#'), true);
+  for (const href of ['https://example.com/#atlas=1', 'daylightatlas://other#atlas=1', 'javascript:alert(1)', 'daylightatlas://view:99']) {
+    assert.equal(readAtlasOpenUrl(href), null, href);
   }
 });

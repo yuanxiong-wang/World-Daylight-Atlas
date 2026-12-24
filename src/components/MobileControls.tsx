@@ -5,6 +5,7 @@ import type { CityData, GlobeLayerSettings, ViewMode } from '../types';
 import { getSolarPosition, getSolarTimes, getSolarMilestones } from '../utils/solarCalculator';
 import { getLunarPhase } from '../utils/lunarCalculator';
 import { formatDaylight } from '../utils/daylightCalendar';
+import { stepUtcDays } from '../utils/globeInteraction';
 import { MoonDiskSVG } from './MoonPhaseBadge';
 import { CitySearch } from './CitySearch';
 import { PhotographyLight } from './PhotographyLight';
@@ -141,9 +142,9 @@ export function MobileControls({ cityLocked, onToggleCityLock, reducedMotion, cu
               className="mt-2 w-full min-w-0 rounded-xl bg-slate-950 border border-slate-600 p-3 text-base" />
           </label>
           <div className="grid grid-cols-3 gap-2">
-            <button className={button} onClick={() => onUpdateDate(new Date(currentDate.getTime() - 86400000))}>−1 day</button>
+            <button className={button} onClick={() => onUpdateDate(stepUtcDays(currentDate, -1))}>−1 day</button>
             <button className={button} onClick={() => { onResetToNow(); setSheet(null); }}>Now</button>
-            <button className={button} onClick={() => onUpdateDate(new Date(currentDate.getTime() + 86400000))}>+1 day</button>
+            <button className={button} onClick={() => onUpdateDate(stepUtcDays(currentDate, 1))}>+1 day</button>
           </div>
           <fieldset><legend className="text-sm mb-2">Playback speed</legend>
             <div className="grid grid-cols-3 gap-2">{[[1, '1×'], [60, '1 min/s'], [300, '5 min/s'], [1800, '30 min/s'], [3600, '1 hour/s']].map(([value, label]) => (
@@ -187,8 +188,8 @@ export function MobileControls({ cityLocked, onToggleCityLock, reducedMotion, cu
           <div className="flex items-center gap-4"><MoonDiskSVG illumination={lunar.illumination} elongationDeg={lunar.elongationDeg} size={64} />
             <div><p className="text-lg text-amber-300">{lunar.phaseName}</p><p className="text-sm text-slate-400">{lunar.illumination.toFixed(1)}% illuminated · age {lunar.ageDays.toFixed(1)} days</p></div>
           </div>
-          <button className={`${button} w-full`} onClick={() => { onUpdateDate(lunar.nextFullMoonDate); setSheet(null); }}>Next full moon · {lunar.nextFullMoonDate.toLocaleDateString()}</button>
-          <button className={`${button} w-full`} onClick={() => { onUpdateDate(lunar.nextNewMoonDate); setSheet(null); }}>Next new moon · {lunar.nextNewMoonDate.toLocaleDateString()}</button>
+          <button className={`${button} w-full`} onClick={() => { onUpdateDate(lunar.nextFullMoonDate); setSheet(null); }}>Next full moon · {lunar.nextFullMoonDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}</button>
+          <button className={`${button} w-full`} onClick={() => { onUpdateDate(lunar.nextNewMoonDate); setSheet(null); }}>Next new moon · {lunar.nextNewMoonDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}</button>
         </div>}
       </Dialog>}
     </div>

@@ -2,7 +2,7 @@
 
 Explore sunlight around the world with an interactive 3D globe, a 2D daylight map, and local solar trajectory charts.
 
-**Live app:** [mytest.ccwu.cc](https://mytest.ccwu.cc/)
+**Live app:** [yuanxiong-wang.github.io/World-Daylight-Atlas](https://yuanxiong-wang.github.io/World-Daylight-Atlas/)
 
 ## Features
 
@@ -102,11 +102,11 @@ npm run test:e2e
 
 ### GitHub Pages — current hosting
 
-[The Pages workflow](.github/workflows/deploy-pages.yml) runs on pushes to `main` and supports manual execution. It installs dependencies, runs regression tests and type checks, builds with Vite, runs browser checks, copies `CNAME` into `dist/`, and deploys the compiled output.
+[The Pages workflow](.github/workflows/deploy-pages.yml) runs on pushes to `main` and supports manual execution. It installs dependencies, runs regression tests and type checks, builds with Vite, runs browser checks, and deploys the compiled output.
 
 In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. Publishing the repository directly with Jekyll serves uncompiled TypeScript and can result in a blank page.
 
-The custom domain is recorded in [CNAME](CNAME). Domain DNS and HTTPS are configured through GitHub Pages and the DNS provider.
+The site is published at the GitHub Pages project URL. `mytest.ccwu.cc` is no longer this project's domain.
 
 ### Cloudflare Workers — optional alternative
 
@@ -195,7 +195,7 @@ Open **Navigation** on desktop to see the shortcuts and enable/disable each glob
 Readable coordinate links use this form:
 
 ```text
-https://mytest.ccwu.cc/?lat=51.5074&lng=-0.1278&date=2026-06-21T12%3A00%3A00Z
+https://yuanxiong-wang.github.io/World-Daylight-Atlas/?lat=51.5074&lng=-0.1278&date=2026-06-21T12%3A00%3A00Z
 ```
 
 `lat`, `lng`, and `date` are required. Dates are UTC calendar dates or ISO timestamps with an explicit zone (prefer `Z`). Coordinates must be within ±90°/±180° and dates within 1900–2100. The optional `name`, `country`, and `timezone` parameters preserve a searched city's label and local clocks; absent a zone, a matching built-in city's zone is used, otherwise UTC. `inspector=0` opens the selected globe without the trajectory inspector; the default opens the inspector. Invalid parameters are ignored. Coordinate links open paused, focus the location, and use default layer settings. They do not add cities to the catalog.
@@ -218,7 +218,7 @@ Use **Previous stop**, **Next stop**, the progress slider, arrow/Page keys, or H
 
 ## iPhone and iPad app
 
-A bundled Capacitor iOS project lives in `ios/`. It uses the compact controls on iPhone and iPad, supports native sharing, pauses rendering/playback in the background, and works offline with the 45 built-in cities. Worldwide city search still requires a connection. The GitHub Pages site remains available and is the destination for shared links.
+A bundled Capacitor iOS project lives in `ios/`. It uses the compact controls on iPhone and iPad, supports native sharing, pauses rendering/playback in the background, and works offline with the 45 built-in cities. Worldwide city search still requires a connection. The GitHub Pages site remains available and is the destination for shared links. On iPhone and iPad, a shared website link can open the installed app through the `daylightatlas` URL scheme and restore the same view.
 
 See [IOS.md](IOS.md) for building with Xcode 26+, simulator checks, and the **TestFlight first → App Store** release process. Run `npm run ios:sync` before opening the project with `npm run ios:open`. TestFlight distribution requires an active Apple Developer Program membership; automated builds are unsigned and do not upload to Apple.
 
@@ -228,7 +228,7 @@ The [BinaryExplorer inspection workflow](.github/workflows/inspect-ios-binary.ym
 
 The app needs no API credentials. Deployment tokens and Apple signing credentials belong in local secret storage or GitHub Actions secrets, never in source files, browser code, or a frontend build variable. `VITE_*` values are visible to users of a built website.
 
-- The optional Workers configuration is account-neutral. The public live-site domain and GitHub repository links are intentionally retained.
+- The optional Workers configuration is account-neutral. The GitHub Pages project URL and repository links are intentionally retained.
 - Git ignores environment files, Cloudflare `.dev.vars`/`.wrangler` state, private keys, signing profiles, native exports and personal Xcode state. Ignore rules do not remove files already tracked by Git.
 - [Repository privacy checks](.github/workflows/repository-privacy.yml) run checksum-pinned Gitleaks **8.30.1** on the current checkout for pushes and pull requests. The project configuration extends the standard credential rules and also rejects hardcoded Cloudflare account identifiers. Logs redact matching values.
 
@@ -244,4 +244,4 @@ This branch’s history has been sanitized to remove the old Cloudflare account 
 
 ## Known validation gaps
 
-- The latest reviewed iOS run compiled both native builds and passed the bundled UI checks, but its iPad simulator launch timed out. An earlier simulator run passed. Device compilation and static binary inspection do not replace testing on physical devices or a successful current simulator run.
+- The latest reviewed iOS run compiled both native builds and passed the bundled UI checks, then the iPhone simulator install and the iPad screenshot each exceeded their command timeouts. An earlier simulator run passed. Device compilation and static binary inspection do not replace testing on physical devices or a successful current simulator run. Opening a shared view through `daylightatlas://view` still needs a signed install on a real iPhone or iPad.

@@ -34,7 +34,7 @@ export function ShareViewDialog({ url, onClose }: { url: string; onClose: () => 
           <p className="text-xs text-slate-400">Uses lat, lng, and UTC date parameters. Set inspector=0 to open the globe without the chart. Layer settings use defaults.</p>
         </div>}
         <p role="status" aria-live="polite" className="text-sm text-sky-300 min-h-5">{message}</p>
-        <p className="text-xs text-slate-400">The link includes the selected coordinates. Share it with people you want to see this location.</p>
+        <p className="text-xs text-slate-400">The link includes the selected coordinates. Share it with people you want to see this location. On iPhone and iPad, a recipient who installed Daylight Atlas can open this website link and choose Open in Daylight Atlas.</p>
       </div>
     </Dialog>
   );
