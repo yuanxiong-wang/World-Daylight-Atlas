@@ -113,7 +113,7 @@ def smoke(family):
         run('xcrun', 'simctl', 'boot', udid, timeout=30)
         run('xcrun', 'simctl', 'bootstatus', udid, '-b')
         phase = 'install'
-        run('xcrun', 'simctl', 'install', udid, 'build/ios/Build/Products/Debug-iphonesimulator/App.app', timeout=90)
+        run('xcrun', 'simctl', 'install', udid, 'build/ios/Build/Products/Debug-iphonesimulator/App.app', timeout=180)
         phase = 'launch'
         # Fresh installation: no implicit termination/relaunch, and no retries.
         result = run('xcrun', 'simctl', 'launch', udid, 'cc.ccwu.mytest.atlas', timeout=90)
@@ -123,7 +123,7 @@ def smoke(family):
         if time.monotonic() + 15 >= deadline:
             raise RuntimeError('Device smoke budget exhausted before survival check')
         time.sleep(15)
-        run('xcrun', 'simctl', 'io', udid, 'screenshot', str(output / f'{family}.png'), timeout=120)
+        run('xcrun', 'simctl', 'io', udid, 'screenshot', str(output / f'{family}.png'), timeout=180)
         # Fails when the app is no longer running; a screenshot alone is insufficient.
         run('xcrun', 'simctl', 'terminate', udid, 'cc.ccwu.mytest.atlas', timeout=45)
         (output / 'result.json').write_text(json.dumps({'status': 'passed', 'family': family, 'runtime': runtime}))

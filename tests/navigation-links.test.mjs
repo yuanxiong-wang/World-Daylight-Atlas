@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { canIdleDrift, findMagneticSnap, stepUtcMonth, unfoldCities } from '../src/utils/globeInteraction.ts';
-import { createCoordinateUrl, createShareUrl, DEFAULT_LAYERS, readLocationView } from '../src/utils/viewState.ts';
+import { createAppOpenUrl, createCoordinateUrl, createShareUrl, DEFAULT_LAYERS, readAtlasOpenUrl, readLocationView } from '../src/utils/viewState.ts';
 
 test('month steps preserve UTC time, clamp month ends and supported year bounds', () => {
   assert.equal(stepUtcMonth(new Date('2024-01-31T09:37:12Z'), 1).toISOString(), '2024-02-29T09:37:12.000Z');
@@ -55,5 +55,20 @@ test('coordinate links reject malformed dates, duplicate coordinates, invalid zo
     'lat=0&lat=1&lng=0&date=2026-01-01', 'lat=0&lng=0&date=2026-02-30', 'lat=0&lng=0&date=2026-01-01T12:00',
     'lat=0&lng=0&date=1800-01-01', 'lat=0&lng=0&date=2026-01-01&timezone=Invalid/Zone']) {
     assert.equal(readLocationView(`https://mytest.ccwu.cc/?${query}`), null, query);
+  }
+});
+test('app links restore website snapshots and reject unrelated opened URLs', () => {
+  const state = { city: { id: 'custom', name: '京都 ☀', country: 'Japan', lat: 35.0116, lng: 135.7681, timezone: 'Asia/Tokyo' }, date: new Date('2026-06-20T20:50:58.360Z'), view: '2d-map', layers: { ...DEFAULT_LAYERS } };
+  const website = createShareUrl('https://mytest.ccwu.cc/', state);
+  const appLink = createAppOpenUrl(website);
+  assert.match(appLink, /^daylightatlas:\/\/view#atlas=/);
+  assert.deepEqual(readAtlasOpenUrl(appLink), state);
+  assert.deepEqual(readAtlasOpenUrl(website), state);
+  const coordinate = createCoordinateUrl('https://mytest.ccwu.cc/', state);
+  assert.equal(readAtlasOpenUrl(createAppOpenUrl(coordinate)).city.name, state.city.name);
+  assert.equal(createAppOpenUrl('https://mytest.ccwu.cc/'), 'daylightatlas://view');
+  assert.equal(createAppOpenUrl('https://127.0.0.1:4173/' + new URL(website).hash).startsWith('daylightatlas://view#'), true);
+  for (const href of ['https://example.com/#atlas=1', 'daylightatlas://other#atlas=1', 'javascript:alert(1)', 'daylightatlas://view:99']) {
+    assert.equal(readAtlasOpenUrl(href), null, href);
   }
 });

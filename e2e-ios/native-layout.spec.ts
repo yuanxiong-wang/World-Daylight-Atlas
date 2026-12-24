@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { createAppOpenUrl, createShareUrl, DEFAULT_LAYERS } from '../src/utils/viewState';
 
 for (const viewport of [{ width: 393, height: 852 }, { width: 852, height: 393 }, { width: 1194, height: 834 }]) {
   test(`bundled atlas and compact controls at ${viewport.width}px`, async ({ page }) => {
@@ -30,3 +31,19 @@ for (const viewport of [{ width: 393, height: 852 }, { width: 852, height: 393 }
     expect(errors).toEqual([]);
   });
 }
+
+test('opened app links restore a shared view', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'City details for London' })).toBeVisible();
+  const appUrl = createAppOpenUrl(createShareUrl('https://mytest.ccwu.cc/', {
+    date: new Date('2026-06-21T04:00:00Z'),
+    city: { id: 'shanghai', name: 'Shanghai', country: 'China', lat: 31.23, lng: 121.47, timezone: 'Asia/Shanghai' },
+    view: '3d-globe', layers: { ...DEFAULT_LAYERS },
+  }));
+  await page.evaluate(url => {
+    window.dispatchEvent(new CustomEvent('atlas-open-url', { detail: url }));
+  }, appUrl);
+  await expect(page.getByRole('button', { name: 'City details for Shanghai' })).toBeVisible();
+  await expect(page.getByTestId('open-in-app-banner')).toHaveCount(0);
+});

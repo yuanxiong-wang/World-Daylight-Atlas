@@ -2,7 +2,7 @@
 
 The iOS app packages the atlas inside a Capacitor 8 native application. It does not load the live GitHub Pages website. The globe, 45 built-in cities, solar/lunar calculations, photography windows, comparisons, calendar and ground-level sky work without a network connection. Worldwide city search needs Open-Meteo; its results never expand the built-in list.
 
-iPhone and iPad use the compact, single-sheet controls at every size. Native backgrounding pauses GPU rendering and time playback; reduced-motion preferences remain respected. The native share sheet and clipboard share public `https://mytest.ccwu.cc/` links, so recipients can open the web version. The app uses system fonts; no Google Fonts connection is needed. Web links currently open the website, not the installed app.
+iPhone and iPad use the compact, single-sheet controls at every size. Native backgrounding pauses GPU rendering and time playback; reduced-motion preferences remain respected. The native share sheet and clipboard share public `https://mytest.ccwu.cc/` links, so recipients can open the web version. On iPhone and iPad, that website offers **Open in Daylight Atlas**, which uses the `daylightatlas://view` URL scheme and restores the shared location, time, map mode and layers when the app is installed. Cold launches and links opened while the app is running both restore that view. The app uses system fonts; no Google Fonts connection is needed. Universal Links are not configured, so an ordinary `https://mytest.ccwu.cc/` tap still opens the website unless the visitor chooses the app banner.
 
 ## Build and run
 
@@ -22,7 +22,7 @@ The provisional bundle identifier is `cc.ccwu.mytest.atlas` and the home screen 
 
 The **iOS simulator and archive** GitHub Actions workflow checks types and numerical regressions, tests the bundled interface at iPhone and iPad widths while blocking outside requests, compiles an unsigned simulator app, boots it on iPhone and iPad simulators using an installed supported runtime, captures screenshots/logs, and builds an unsigned device archive. The **daylight-atlas-ios-builds** artifact contains the simulator application and unsigned device archive; **daylight-atlas-ios-checks** contains screenshots and logs. Compiled applications are uploaded before simulator startup so slow hosted simulators cannot block their download. The unsigned archive is for inspection and still requires signing before distribution. The simulator ZIP cannot be installed on a real iPhone. Launch screenshots are smoke checks, not a substitute for device testing or accessibility review.
 
-Native launch checks use separate ten-minute steps and fresh simulators for each family. Each script reserves time for diagnostics and cleanup, requires a launch PID and post-startup survival check, and never retries a failed launch. See the [timeout investigation and macOS verification checklist](docs/ios-smoke-timeout.md). To run one family after compiling the simulator app, use `python3 scripts/ios-smoke.py --family iPhone` (or `iPad`).
+Native launch checks use separate ten-minute steps and fresh simulators for each family. Each script reserves time for diagnostics and cleanup, requires a launch PID and post-startup survival check, and never retries a failed launch. Install and screenshot commands may take up to 180 seconds inside the shared family budget; a timeout still fails the check. See the [timeout investigation and macOS verification checklist](docs/ios-smoke-timeout.md). To run one family after compiling the simulator app, use `python3 scripts/ios-smoke.py --family iPhone` (or `iPad`).
 
 ```sh
 npm run build:ios
@@ -44,7 +44,7 @@ The existing Pages workflow and browser tests remain separate. Both builds use t
 
 Before submitting, prepare device screenshots, description, age rating, support URL, a public privacy policy and accurate App Privacy answers. The app requests no GPS, camera, microphone or photo-library access, and has no account, advertising or analytics integration. The native privacy manifest declares no first-party collection or tracking; plugin manifests are included by Swift Package Manager. Worldwide searches send the entered query to Open-Meteo over HTTPS; review its current privacy practices when completing the store disclosures. Shared links contain the selected city coordinates.
 
-The encryption declaration covers standard platform HTTPS only; revisit it if encryption features change. The app has not been submitted to Apple, and App Review acceptance is not guaranteed. Universal links, push notifications, purchases and background location are not configured. Apple signing and App Store Connect setup are intentionally left to the developer account owner.
+The encryption declaration covers standard platform HTTPS only; revisit it if encryption features change. The app has not been submitted to Apple, and App Review acceptance is not guaranteed. The custom URL scheme `daylightatlas` is registered for opening shared views. Universal Links still need an Apple Developer Team ID and an `apple-app-site-association` file on the website; they are not configured. Push notifications, purchases and background location are not configured. Apple signing and App Store Connect setup are intentionally left to the developer account owner.
 
 ## BinaryExplorer inspection
 

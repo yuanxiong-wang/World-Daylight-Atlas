@@ -74,6 +74,50 @@ export function readSharedView(hash: string): SharedView | null {
   }
 }
 
+/** Custom scheme used by the installed iPhone and iPad app. Website links stay https. */
+export const ATLAS_APP_SCHEME = 'daylightatlas';
+export const ATLAS_APP_HOST = 'view';
+export const ATLAS_WEB_HOST = 'mytest.ccwu.cc';
+
+function atlasAppUrl(search: string, hash: string): string {
+  return `${ATLAS_APP_SCHEME}://${ATLAS_APP_HOST}${search}${hash}`;
+}
+
+/** Accept only the app scheme or the public website; ignore other opened URLs. */
+export function normalizeAtlasOpenUrl(href: string): string | null {
+  try {
+    if (!href || href.length > 14000) return null;
+    const url = new URL(href);
+    if (url.username || url.password || url.port) return null;
+    if (url.protocol === `${ATLAS_APP_SCHEME}:`) {
+      if (url.hostname !== ATLAS_APP_HOST || (url.pathname && url.pathname !== '/')) return null;
+      return atlasAppUrl(url.search, url.hash);
+    }
+    if (url.protocol === 'https:' && url.hostname === ATLAS_WEB_HOST && (url.pathname === '/' || url.pathname === '')) {
+      return url.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function readAtlasOpenUrl(href: string, cities: readonly CityData[] = []): (SharedView & { inspector?: boolean }) | null {
+  const normalized = normalizeAtlasOpenUrl(href);
+  return normalized ? readLocationView(normalized, cities) : null;
+}
+
+/** Build the in-app link for the page the visitor is viewing. Invalid views still open the app. */
+export function createAppOpenUrl(href: string): string {
+  try {
+    const url = new URL(href);
+    const allowed = url.protocol === 'http:' || url.protocol === 'https:' ||
+      (url.protocol === `${ATLAS_APP_SCHEME}:` && !!normalizeAtlasOpenUrl(href));
+    if (allowed && readLocationView(url.href)) return atlasAppUrl(url.search, url.hash);
+  } catch { /* Fall through to a plain app launch. */ }
+  return atlasAppUrl('', '');
+}
+
 /** Readable coordinate links complement the full versioned snapshot link. */
 export function createCoordinateUrl(baseUrl: string, state: SharedView): string | null {
   if (!state.city) return null;
