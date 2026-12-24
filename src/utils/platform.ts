@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { setNativeActive } from './appVisibility';
+import { ATLAS_WEB_URL } from './viewState';
 
 export const isNative = Capacitor.isNativePlatform();
 export const ATLAS_OPEN_URL_EVENT = 'atlas-open-url';
@@ -22,7 +23,7 @@ export function takePendingAtlasOpenUrl() {
   pendingAtlasOpenUrl = null;
   return url;
 }
-export function shareBaseUrl() { return isNative || import.meta.env.MODE === 'ios' ? 'https://mytest.ccwu.cc/' : window.location.href; }
+export function shareBaseUrl() { return isNative || import.meta.env.MODE === 'ios' ? ATLAS_WEB_URL : window.location.href; }
 export async function copyText(text: string) {
   if (isNative) {
     const { Clipboard } = await import('@capacitor/clipboard');

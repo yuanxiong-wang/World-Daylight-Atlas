@@ -26,7 +26,7 @@ for (const viewport of [{ width: 393, height: 852 }, { width: 852, height: 393 }
     await dialog.getByRole('button', { name: 'Close dialog' }).click();
     await page.getByRole('button', { name: 'Tools', exact: true }).click();
     await page.getByRole('button', { name: 'Share view', exact: true }).click();
-    await expect(page.getByLabel('View link', { exact: true })).toHaveValue(/^https:\/\/mytest\.ccwu\.cc\//);
+    await expect(page.getByLabel('View link', { exact: true })).toHaveValue(/^https:\/\/yuanxiong-wang\.github\.io\/World-Daylight-Atlas\//);
     await page.screenshot({ path: `test-results/ios-layout-${viewport.width}.png` });
     expect(errors).toEqual([]);
   });
@@ -36,7 +36,7 @@ test('opened app links restore a shared view', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'City details for London' })).toBeVisible();
-  const appUrl = createAppOpenUrl(createShareUrl('https://mytest.ccwu.cc/', {
+  const appUrl = createAppOpenUrl(createShareUrl('https://yuanxiong-wang.github.io/World-Daylight-Atlas/', {
     date: new Date('2026-06-21T04:00:00Z'),
     city: { id: 'shanghai', name: 'Shanghai', country: 'China', lat: 31.23, lng: 121.47, timezone: 'Asia/Shanghai' },
     view: '3d-globe', layers: { ...DEFAULT_LAYERS },

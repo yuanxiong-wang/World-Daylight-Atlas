@@ -77,7 +77,13 @@ export function readSharedView(hash: string): SharedView | null {
 /** Custom scheme used by the installed iPhone and iPad app. Website links stay https. */
 export const ATLAS_APP_SCHEME = 'daylightatlas';
 export const ATLAS_APP_HOST = 'view';
-export const ATLAS_WEB_HOST = 'mytest.ccwu.cc';
+export const ATLAS_WEB_HOST = 'yuanxiong-wang.github.io';
+export const ATLAS_WEB_PATH = '/World-Daylight-Atlas/';
+export const ATLAS_WEB_URL = `https://${ATLAS_WEB_HOST}${ATLAS_WEB_PATH}`;
+
+function isAtlasWebPath(pathname: string) {
+  return pathname === '/World-Daylight-Atlas' || pathname === ATLAS_WEB_PATH || pathname === '/World-Daylight-Atlas/index.html';
+}
 
 function atlasAppUrl(search: string, hash: string): string {
   return `${ATLAS_APP_SCHEME}://${ATLAS_APP_HOST}${search}${hash}`;
@@ -93,7 +99,7 @@ export function normalizeAtlasOpenUrl(href: string): string | null {
       if (url.hostname !== ATLAS_APP_HOST || (url.pathname && url.pathname !== '/')) return null;
       return atlasAppUrl(url.search, url.hash);
     }
-    if (url.protocol === 'https:' && url.hostname === ATLAS_WEB_HOST && (url.pathname === '/' || url.pathname === '')) {
+    if (url.protocol === 'https:' && url.hostname === ATLAS_WEB_HOST && isAtlasWebPath(url.pathname)) {
       return url.href;
     }
     return null;

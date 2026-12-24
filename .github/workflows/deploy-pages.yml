@@ -50,8 +50,6 @@ jobs:
           name: browser-checks
           path: test-results/
           if-no-files-found: ignore
-      - name: Include custom domain
-        run: cp CNAME dist/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
