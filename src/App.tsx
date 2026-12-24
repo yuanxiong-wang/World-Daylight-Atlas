@@ -259,7 +259,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-screen h-dvh overflow-hidden bg-slate-950 font-sans text-slate-100 select-none">
+    <div className="relative w-screen h-dvh overflow-hidden bg-[#0b0b0d] text-slate-100 select-none">
       {/* 3D Globe or 2D Map View */}
       {viewMode === '3d-globe' ? (
         <EarthGlobe
@@ -294,28 +294,28 @@ export default function App() {
         currentDate={currentDate} onProgress={setTourProgress} onClose={closeTour} />}
       {tourProgress === null && <>
       <OpenInAppBanner />
-      <div className="desktop-chrome hidden lg:flex absolute top-24 left-4 z-20 flex-wrap gap-2 " style={{ right: viewMode === '3d-globe' && selectedCity ? '22.5rem' : '1rem' }}>
-        <button onClick={() => setIsNavigationOpen(true)} className="shrink-0 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 cursor-pointer">Navigation</button>
+      <div className="desktop-chrome hidden lg:flex absolute top-24 left-4 z-20 flex-wrap gap-1.5" style={{ right: viewMode === '3d-globe' && selectedCity ? '22.5rem' : '1rem' }}>
+        <button onClick={() => setIsNavigationOpen(true)} className="glass press shrink-0 rounded-full px-3 py-2 text-xs text-slate-100 cursor-pointer">Navigation</button>
         <button onClick={toggleCityLock} disabled={!selectedCity} aria-pressed={isCityLocked} title="Lock / unlock city (L)"
-          className="shrink-0 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-sky-300 disabled:opacity-40 cursor-pointer">{isCityLocked ? 'Unlock city' : 'Lock city'}</button>
-        <button data-testid="desktop-tour-launch" onClick={startTour} className="shrink-0 rounded-xl border border-sky-700 bg-slate-900/90 px-3 py-2 text-xs text-sky-300 cursor-pointer">Helix globe tour</button>
+          className="glass press shrink-0 rounded-full px-3 py-2 text-xs text-slate-100 disabled:opacity-40 cursor-pointer">{isCityLocked ? 'Unlock city' : 'Lock city'}</button>
+        <button data-testid="desktop-tour-launch" onClick={startTour} className="glass press shrink-0 rounded-full px-3 py-2 text-xs text-slate-100 cursor-pointer">Helix globe tour</button>
         <button onClick={() => setShareUrl(createShareUrl(shareBaseUrl(), {
           date: currentDate, city: selectedCity, view: viewMode, layers,
-        }))} className="shrink-0 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-sky-300 hover:bg-slate-800 cursor-pointer">
+        }))} className="glass press shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-xs text-slate-100 cursor-pointer">
           Share view
         </button>
         <button disabled={!selectedCity} onClick={() => { setIsPlaying(false); setIsCalendarOpen(true); }}
           title={selectedCity ? `Annual daylight for ${selectedCity.name}` : 'Select a city first'}
-          className="shrink-0 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-amber-300 hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
+          className="glass press shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-xs text-slate-100 disabled:opacity-40 cursor-pointer">
           Annual daylight
         </button>
         <button onClick={() => { setIsPlaying(false); setIsComparisonOpen(true); }}
-          className="shrink-0 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-violet-300 hover:bg-slate-800 cursor-pointer">
+          className="glass press shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-xs text-slate-100 cursor-pointer">
           Compare cities
         </button>
         <button disabled={!selectedCity} onClick={() => { setIsPlaying(false); setIsGroundSkyOpen(true); }}
           title={selectedCity ? `Sky seen from ${selectedCity.name}` : 'Select a city first'}
-          className="shrink-0 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-emerald-300 hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
+          className="glass press shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-xs text-slate-100 disabled:opacity-40 cursor-pointer">
           Ground-level sky
         </button>
       </div>

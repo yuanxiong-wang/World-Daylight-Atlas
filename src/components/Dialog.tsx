@@ -30,13 +30,14 @@ export function Dialog({ title, onClose, children, placement = 'center' }: {
     return () => { dialog.removeEventListener('keydown', handleKey); previous?.focus(); };
   }, []);
   return (
-    <div className={`atlas-dialog-overlay fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-center ${placement === 'bottom' ? 'items-end' : 'p-3 sm:p-6 items-center'}`}
+    <div className={`atlas-dialog-overlay fixed inset-0 z-50 bg-black/45 backdrop-blur-md flex justify-center ${placement === 'bottom' ? 'items-end' : 'p-3 sm:p-6 items-center'}`}
       onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-        className={`w-full flex flex-col border border-slate-700 bg-slate-900 text-slate-100 shadow-2xl outline-none ${placement === 'bottom' ? 'max-w-2xl max-h-[72dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]' : 'max-w-5xl max-h-[92dvh] rounded-2xl'}`}>
-        <header className="shrink-0 flex items-center justify-between gap-4 border-b border-slate-800 px-5 py-3">
-          <h2 id={titleId} className="font-semibold text-lg">{title}</h2>
-          <button onClick={onClose} aria-label="Close dialog" className="rounded-lg min-h-11 min-w-11 px-3 py-1 hover:bg-slate-700 cursor-pointer">✕</button>
+        className={`glass w-full flex flex-col text-slate-100 outline-none ${placement === 'bottom' ? 'sheet-enter max-w-2xl max-h-[72dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]' : 'max-w-5xl max-h-[92dvh] rounded-[24px]'}`}>
+        {placement === 'bottom' && <div aria-hidden="true" className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/25" />}
+        <header className="shrink-0 flex items-center justify-between gap-4 px-5 py-3">
+          <h2 id={titleId} className="font-semibold text-[17px] tracking-tight">{title}</h2>
+          <button onClick={onClose} aria-label="Close dialog" className="press rounded-full min-h-11 min-w-11 px-3 py-1 text-slate-300 hover:bg-white/10 cursor-pointer">✕</button>
         </header>
         <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">{children}</div>
       </div>

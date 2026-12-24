@@ -42,9 +42,9 @@ export function CompareCities({ cities, selectedCity, currentDate, onFocusCity, 
         {ids.length < 3 && <button onClick={() => {
           const next = cities.find(city => !ids.includes(city.id));
           if (next) setCompared([...compared, next]);
-        }} className="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-sm cursor-pointer">+ Add a third city</button>}
+        }} className="press rounded-full bg-white/10 hover:bg-white/14 px-3 py-2 text-sm cursor-pointer">+ Add a third city</button>}
       </div>
-      {searchSlot !== null && <section className="mb-4 rounded-xl border border-slate-700 p-3">
+      {searchSlot !== null && <section className="mb-4 rounded-2xl bg-white/5 p-3">
         <div className="flex justify-between items-center gap-3 mb-3"><h3 className="text-sm">Find city {searchSlot + 1} worldwide</h3>
           <button className="min-h-11 px-3 text-xs underline cursor-pointer" onClick={() => setSearchSlot(null)}>Cancel search</button></div>
         <CitySearch excludedCities={compared.filter((_, index) => index !== searchSlot)} cities={cities.filter(city => !ids.includes(city.id))} onSelect={city => {
@@ -54,11 +54,11 @@ export function CompareCities({ cities, selectedCity, currentDate, onFocusCity, 
       </section>}
       <div className={`grid grid-cols-1 gap-4 ${ids.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {results.map(({ city, position, times }, index) => (
-          <section key={index} className="rounded-xl border border-slate-700 bg-slate-950/50 p-4">
+          <section key={index} className="rounded-2xl bg-white/5 p-4">
             <div className="flex gap-2 items-center mb-4">
               <label className="flex-1 min-w-0 text-xs text-slate-400">City {index + 1}
                 <select value={city.id} onChange={event => setCompared(compared.map((current, i) => i === index ? cities.find(option => option.id === event.target.value)! : current))}
-                  className="mt-1 block w-full rounded-lg bg-slate-800 p-2 text-sm" style={{ color: COLORS[index] }}>
+                  className="atlas-field mt-1 p-2 text-sm" style={{ color: COLORS[index] }}>
                   {!cities.some(option => option.id === city.id) && <option value={city.id} disabled>Search result: {city.name}, {city.country}</option>}
                   {cities.map(option => <option key={option.id} value={option.id}
                     disabled={ids.includes(option.id) && option.id !== city.id}>{option.name}, {option.country}</option>)}
@@ -68,16 +68,16 @@ export function CompareCities({ cities, selectedCity, currentDate, onFocusCity, 
                 aria-label={`Remove ${city.name}`} className="p-2 text-slate-400 hover:text-white cursor-pointer">✕</button>}
             </div>
             <button onClick={() => setSearchSlot(index)} className="min-h-11 mb-2 text-xs text-sky-300 underline cursor-pointer">Search worldwide for city {index + 1}</button>
-            <p className="font-mono text-xl" style={{ color: COLORS[index] }}>{clock(currentDate, city)}</p>
+            <p className="tabular-nums text-xl" style={{ color: COLORS[index] }}>{clock(currentDate, city)}</p>
             <p className="text-xs text-slate-400 mb-4">{currentDate.toLocaleDateString('en-US', {
               timeZone: city.timezone, weekday: 'short', month: 'short', day: 'numeric',
             })} · {city.timezone}</p>
             <dl className="text-sm grid grid-cols-2 gap-y-2">
               <dt className="text-slate-400">Lighting</dt><dd className="text-right">{position.phaseLabel}</dd>
-              <dt className="text-slate-400">Sun altitude</dt><dd className="text-right font-mono">{position.elevation.toFixed(1)}°</dd>
-              <dt className="text-slate-400">Sunrise</dt><dd className="text-right font-mono">{clock(times.sunrise, city)}</dd>
-              <dt className="text-slate-400">Sunset</dt><dd className="text-right font-mono">{clock(times.sunset, city)}</dd>
-              <dt className="text-slate-400">Daylight</dt><dd className="text-right font-mono text-amber-300">{formatDaylight(times.dayLengthMinutes)}</dd>
+              <dt className="text-slate-400">Sun altitude</dt><dd className="text-right tabular-nums">{position.elevation.toFixed(1)}°</dd>
+              <dt className="text-slate-400">Sunrise</dt><dd className="text-right tabular-nums">{clock(times.sunrise, city)}</dd>
+              <dt className="text-slate-400">Sunset</dt><dd className="text-right tabular-nums">{clock(times.sunset, city)}</dd>
+              <dt className="text-slate-400">Daylight</dt><dd className="text-right tabular-nums text-amber-300">{formatDaylight(times.dayLengthMinutes)}</dd>
             </dl>
             <div className="mt-4"><PhotographyLight city={city} currentDate={currentDate} /></div>
             {(times.isPolarDay || times.isPolarNight) && <p className="text-xs text-sky-300 mt-2">{times.isPolarDay ? 'Polar day: Sun stays above the horizon' : 'Polar night: Sun stays below the horizon'}</p>}
@@ -85,7 +85,7 @@ export function CompareCities({ cities, selectedCity, currentDate, onFocusCity, 
           </section>
         ))}
       </div>
-      <section className="mt-5 rounded-xl bg-slate-950/60 border border-slate-800 p-3">
+      <section className="mt-5 rounded-2xl bg-white/5 p-3">
         <h3 className="text-sm font-semibold mb-2">24-hour solar altitude · UTC</h3>
         <svg viewBox="0 0 880 280" role="img" aria-label="Solar altitude curves for the compared cities on the selected UTC date" className="w-full">
           <rect x="45" y={y(90)} width="810" height={y(0) - y(90)} fill="#fbbf24" opacity="0.05" />

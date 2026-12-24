@@ -54,10 +54,10 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
   const equatorX = getX(0);
 
   return (
-    <div className="atlas-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="atlas-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md">
+      <div className="glass rounded-[24px] w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+        <div className="px-6 py-4 border-b border-white/8 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <span className="text-amber-400">📊</span> Global Daylight & Solar Analytics
@@ -68,7 +68,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
+            className="press text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-white/10"
           >
             ✕
           </button>
@@ -78,9 +78,9 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
         <div className="p-6 overflow-y-auto space-y-6 text-slate-200 text-sm">
           {/* Key Astronomical Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3">
+            <div className="bg-white/5 rounded-2xl p-3">
               <span className="text-xs text-slate-400 block">Solar Declination (δ)</span>
-              <span className="text-lg font-mono font-bold text-amber-400">
+              <span className="text-lg tabular-nums font-bold text-amber-400">
                 {subsolarPoint.declination >= 0 ? '+' : ''}
                 {subsolarPoint.declination.toFixed(2)}°
               </span>
@@ -89,26 +89,26 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
               </span>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3">
+            <div className="bg-white/5 rounded-2xl p-3">
               <span className="text-xs text-slate-400 block">Equation of Time (EoT)</span>
-              <span className="text-lg font-mono font-bold text-sky-400">
+              <span className="text-lg tabular-nums font-bold text-sky-400">
                 {subsolarPoint.equationOfTime >= 0 ? '+' : ''}
                 {subsolarPoint.equationOfTime.toFixed(1)} min
               </span>
               <span className="text-[11px] text-slate-400 block mt-0.5">Orbital speed deviation</span>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3">
+            <div className="bg-white/5 rounded-2xl p-3">
               <span className="text-xs text-slate-400 block">Subsolar Longitude</span>
-              <span className="text-lg font-mono font-bold text-emerald-400">
+              <span className="text-lg tabular-nums font-bold text-emerald-400">
                 {Math.abs(subsolarPoint.lng).toFixed(1)}°{subsolarPoint.lng >= 0 ? 'E' : 'W'}
               </span>
               <span className="text-[11px] text-slate-400 block mt-0.5">Solar Noon Meridian</span>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3">
+            <div className="bg-white/5 rounded-2xl p-3">
               <span className="text-xs text-slate-400 block">Daylight Area Coverage</span>
-              <span className="text-lg font-mono font-bold text-amber-300">
+              <span className="text-lg tabular-nums font-bold text-amber-300">
                 {(distribution.daylightPercent + distribution.civilTwilightPercent).toFixed(1)}%
               </span>
               <span className="text-[11px] text-slate-400 block mt-0.5">Direct + Civil Twilight</span>
@@ -116,7 +116,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
           </div>
 
           {/* Latitude Daylight Hours Curve */}
-          <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-4">
+          <div className="bg-white/5 rounded-2xl p-4">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-sm font-semibold text-white">Daylight Hours vs Latitude Profile</h3>
@@ -124,7 +124,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
                   Length of photoperiod from South Pole (-90°) to North Pole (+90°)
                 </p>
               </div>
-              <div className="text-xs font-mono text-slate-400">
+              <div className="text-xs tabular-nums text-slate-400">
                 Equator: <span className="text-emerald-400 font-semibold">12.1h</span>
               </div>
             </div>
@@ -227,11 +227,11 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
           </div>
 
           {/* Global Lighting Area Breakdown */}
-          <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-4">
+          <div className="bg-white/5 rounded-2xl p-4">
             <h3 className="text-sm font-semibold text-white mb-2">Global Surface Lighting Balance</h3>
             
             {/* Multi-segment progress bar */}
-            <div className="h-4 w-full rounded-full overflow-hidden flex bg-slate-800 mb-3">
+            <div className="h-4 w-full rounded-full overflow-hidden flex bg-white/8 mb-3">
               <div
                 style={{ width: `${distribution.daylightPercent}%` }}
                 className="bg-amber-400"
@@ -254,7 +254,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
               />
               <div
                 style={{ width: `${distribution.nightPercent}%` }}
-                className="bg-slate-900 border-l border-slate-700"
+                className="bg-[#1c1c1e] border-l border-white/10"
                 title={`Night: ${distribution.nightPercent}%`}
               />
             </div>
@@ -277,7 +277,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
                 <span>Astro: <strong>{distribution.astronomicalTwilightPercent}%</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded bg-slate-900 border border-slate-700 flex-shrink-0" />
+                <span className="w-3 h-3 rounded bg-[#1c1c1e] border border-white/10 flex-shrink-0" />
                 <span>Night: <strong>{distribution.nightPercent}%</strong></span>
               </div>
             </div>
@@ -291,7 +291,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
                 <button
                   key={evt.label}
                   onClick={() => onSelectDate(evt.date)}
-                  className="text-left bg-slate-800/40 hover:bg-slate-800 border border-slate-700/60 rounded-xl p-3 transition-colors flex items-center justify-between group cursor-pointer"
+                  className="press text-left bg-white/5 hover:bg-white/10 rounded-2xl p-3 flex items-center justify-between group cursor-pointer"
                 >
                   <div>
                     <h4 className="font-semibold text-sky-400 group-hover:text-sky-300 text-xs">
@@ -299,7 +299,7 @@ export const DaylightAnalytics: React.FC<DaylightAnalyticsProps> = ({
                     </h4>
                     <p className="text-[11px] text-slate-400">{evt.desc}</p>
                   </div>
-                  <span className="text-xs font-mono text-slate-400 group-hover:text-white px-2 py-1 rounded bg-slate-900 border border-slate-700">
+                  <span className="text-xs tabular-nums text-slate-400 group-hover:text-white px-2 py-1 rounded-full bg-white/8">
                     Jump →
                   </span>
                 </button>
