@@ -3,13 +3,26 @@ import type { CityData } from '../types';
 
 export interface GlobeInteractionOptions { spiral: boolean; snapping: boolean; idleDrift: boolean; }
 export const DEFAULT_INTERACTIONS: GlobeInteractionOptions = { spiral: true, snapping: true, idleDrift: true };
-export const clampSimulationDate = (date: Date) => new Date(Math.max(Date.UTC(1900, 0, 1), Math.min(Date.UTC(2101, 0, 1) - 1, date.getTime())));
+const SIMULATION_START = Date.UTC(1900, 0, 1);
+const SIMULATION_END = Date.UTC(2101, 0, 1) - 1;
+export const clampSimulationDate = (date: Date) => new Date(Math.max(SIMULATION_START, Math.min(SIMULATION_END, date.getTime())));
+/** Keep the UTC clock when a calendar step would leave 1900–2100. */
+export function clampSimulationCalendarDate(date: Date, fallback: Date) {
+  const time = date.getTime();
+  if (time >= SIMULATION_START && time <= SIMULATION_END) return date;
+  const boundary = new Date(time < SIMULATION_START ? SIMULATION_START : Date.UTC(2100, 11, 31));
+  boundary.setUTCHours(fallback.getUTCHours(), fallback.getUTCMinutes(), fallback.getUTCSeconds(), fallback.getUTCMilliseconds());
+  return boundary;
+}
+export function stepUtcDays(date: Date, days: number) {
+  return clampSimulationCalendarDate(new Date(date.getTime() + days * 86400000), date);
+}
 export function stepUtcMonth(date: Date, delta: number) {
   const next = new Date(date), day = next.getUTCDate();
   next.setUTCDate(1); next.setUTCMonth(next.getUTCMonth() + delta);
   const last = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
   next.setUTCDate(Math.min(day, last));
-  return clampSimulationDate(next);
+  return clampSimulationCalendarDate(next, date);
 }
 const distance = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const rad = Math.PI / 180, p = a.lat * rad, q = b.lat * rad;

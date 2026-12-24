@@ -316,7 +316,7 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
                   <tr className="bg-slate-900/40">
                     <td className="py-1 text-yellow-300 font-bold">📍 Current Day</td>
                     <td className="py-1 text-slate-400">
-                      {currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
                     </td>
                     <td className="py-1 text-right text-yellow-300 font-bold">
                       {dailyPeak > 0 ? '+' : ''}{dailyPeak.toFixed(1)}°

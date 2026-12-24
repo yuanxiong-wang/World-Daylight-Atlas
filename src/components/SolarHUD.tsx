@@ -18,6 +18,7 @@ import {
 import { SubsolarPoint, GlobeLayerSettings, CityData, ViewMode, LunarPhaseType } from '../types';
 import { getSolarPosition, getSolarMilestones } from '../utils/solarCalculator';
 import { getLunarPhase } from '../utils/lunarCalculator';
+import { stepUtcDays } from '../utils/globeInteraction';
 import { CitySearch } from './CitySearch';
 import { LocalClock } from './LocalClock';
 import { MoonPhaseBadge, MoonDiskSVG } from './MoonPhaseBadge';
@@ -86,8 +87,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
   };
 
   const handleDayStep = (days: number) => {
-    const newDate = new Date(currentDate.getTime() + days * 86400000);
-    onUpdateDate(newDate);
+    onUpdateDate(stepUtcDays(currentDate, days));
   };
 
   // Jump to the computed astronomical event instant.
@@ -366,7 +366,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                         -1d
                       </button>
                       <span className="px-2 font-mono text-slate-200 text-xs">
-                        {currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
                       </span>
                       <button
                         onClick={() => handleDayStep(1)}

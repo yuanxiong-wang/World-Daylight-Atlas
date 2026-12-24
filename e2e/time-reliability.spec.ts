@@ -65,6 +65,17 @@ test('playback and desktop day steps stay within the supported dates', async ({ 
   await expect(page.getByText('1900-01-01', { exact: true })).toBeVisible();
 });
 
+test('day steps at the supported bounds keep the UTC clock', async ({ page, baseURL }) => {
+  await page.goto(shared(baseURL!, '2100-12-31T15:30:00Z'), { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: '+1d', exact: true }).click();
+  await expect(utc(page)).toHaveText('15:30:00');
+  await expect(page.getByText('Dec 31, 2100', { exact: true })).toBeVisible();
+  await page.goto(shared(baseURL!, '1900-01-01T15:30:00Z'), { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: '-1d', exact: true }).click();
+  await expect(utc(page)).toHaveText('15:30:00');
+  await expect(page.getByText('Jan 1, 1900', { exact: true })).toBeVisible();
+});
+
 test('mobile day steps clamp to the same date limits', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [date, button, expected] of [
@@ -77,6 +88,15 @@ test('mobile day steps clamp to the same date limits', async ({ page, baseURL })
     await expect(page.getByLabel('Simulation time (UTC)')).toHaveValue(expected);
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
   }
+});
+
+test('the dock date follows the UTC day', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ timezoneId: 'America/Los_Angeles', baseURL: baseURL! });
+  const page = await context.newPage();
+  await page.goto(shared(baseURL!, '2026-06-21T04:00:00Z', '3d-globe'), { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Jun 21, 2026', { exact: true })).toBeVisible();
+  await expect(page.getByText('Jun 20, 2026', { exact: true })).toHaveCount(0);
+  await context.close();
 });
 
 test('moving the clock reuses the seasonal and daily label textures', async ({ page, baseURL }) => {

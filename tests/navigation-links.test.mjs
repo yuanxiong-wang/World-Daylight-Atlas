@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canIdleDrift, findMagneticSnap, stepUtcMonth, unfoldCities } from '../src/utils/globeInteraction.ts';
+import { canIdleDrift, findMagneticSnap, stepUtcDays, stepUtcMonth, unfoldCities } from '../src/utils/globeInteraction.ts';
 import { createAppOpenUrl, createCoordinateUrl, createShareUrl, DEFAULT_LAYERS, readAtlasOpenUrl, readLocationView } from '../src/utils/viewState.ts';
 
 test('month steps preserve UTC time, clamp month ends and supported year bounds', () => {
   assert.equal(stepUtcMonth(new Date('2024-01-31T09:37:12Z'), 1).toISOString(), '2024-02-29T09:37:12.000Z');
   assert.equal(stepUtcMonth(new Date('2026-03-31T09:37:12Z'), -1).toISOString(), '2026-02-28T09:37:12.000Z');
-  assert.equal(stepUtcMonth(new Date('2100-12-31T12:00Z'), 1).toISOString(), '2100-12-31T23:59:59.999Z');
-  assert.equal(stepUtcMonth(new Date('1900-01-01T00:00Z'), -1).toISOString(), '1900-01-01T00:00:00.000Z');
+  assert.equal(stepUtcMonth(new Date('2100-12-31T12:00Z'), 1).toISOString(), '2100-12-31T12:00:00.000Z');
+  assert.equal(stepUtcMonth(new Date('1900-01-01T12:00Z'), -1).toISOString(), '1900-01-01T12:00:00.000Z');
+  assert.equal(stepUtcDays(new Date('2100-12-31T15:30:00Z'), 1).toISOString(), '2100-12-31T15:30:00.000Z');
+  assert.equal(stepUtcDays(new Date('1900-01-01T15:30:00Z'), -1).toISOString(), '1900-01-01T15:30:00.000Z');
+  assert.equal(stepUtcDays(new Date('2026-06-21T04:00:00Z'), 1).toISOString(), '2026-06-22T04:00:00.000Z');
 });
 test('Fibonacci unfolding separates dense dots and leaves isolated locations unchanged', () => {
   const points = Array.from({ length: 8 }, (_, i) => ({ id: String(i), x: 250 + i * 0.2, y: 180 + i * 0.2 }));

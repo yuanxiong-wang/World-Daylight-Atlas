@@ -50,7 +50,7 @@ test('query links restore the exact date and inspector, with a shareable coordin
   await expect(utc(page)).toHaveText('12:00:00');
 });
 
-test('idle drift waits thirty seconds, preserves simulation time, and respects lock and motion preferences', async ({ page, baseURL }) => {
+test('idle drift waits thirty seconds, preserves simulation time, and respects lock', async ({ page, baseURL }) => {
   await page.clock.install();
   await page.goto(createShareUrl(baseURL!, snapshot), { waitUntil: 'domcontentloaded' });
   const globe = page.getByTestId('globe-viewport');
@@ -62,14 +62,26 @@ test('idle drift waits thirty seconds, preserves simulation time, and respects l
   await page.mouse.move(650, 250); await expect(globe).toHaveAttribute('data-motion', 'manual');
   await page.getByRole('button', { name: 'Lock city', exact: true }).click();
   await page.clock.fastForward(31000); await expect(globe).toHaveAttribute('data-motion', 'manual');
-  await page.getByRole('button', { name: 'Unlock city', exact: true }).click();
+});
+
+test('reduced motion keeps the globe still and disables drift and snapping', async ({ page, baseURL }) => {
+  // Set the preference before load. A later media change can be lost while the fake clock is installed.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // Media changes arrive asynchronously; wait for React before advancing the fake clock.
+  await page.clock.install();
+  await page.goto(createShareUrl(baseURL!, snapshot), { waitUntil: 'domcontentloaded' });
+  const globe = page.getByTestId('globe-viewport');
   await expect(page.getByText('Reduced motion: playback steps once per second; automatic rotation is off.', { exact: true })).toBeVisible();
-  await page.clock.fastForward(31000); await expect(globe).toHaveAttribute('data-motion', 'manual');
+  await page.clock.fastForward(31000);
+  await expect(globe).toHaveAttribute('data-motion', 'manual');
   await page.getByRole('button', { name: 'Navigation', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: 'Ambient idle drift', exact: false })).toBeDisabled();
   await expect(page.getByRole('checkbox', { name: 'Magnetic reticle snapping', exact: false })).toBeDisabled();
+});
+
+test('navigation settings close when the viewport becomes compact', async ({ page, baseURL }) => {
+  await page.goto(createShareUrl(baseURL!, snapshot), { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Navigation', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Navigation & motion', exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('dialog', { name: 'Navigation & motion', exact: true })).toHaveCount(0);
 });
