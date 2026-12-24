@@ -125,10 +125,10 @@ export function GroundSkyView({ city, currentDate, onUpdateDate, onClose }: {
           <p className="text-xs text-slate-400">Sun altitude {position.elevation.toFixed(1)}° · azimuth {position.azimuth.toFixed(1)}° · {position.elevation < 0 ? 'Sun below the horizon' : position.phaseLabel}</p>
         </div>
         <button onClick={() => setView({ heading: position.azimuth, pitch: clampSkyPitch(Math.max(5, position.elevation)) })}
-          className="rounded-lg bg-amber-500/20 px-3 py-2 text-sm text-amber-300 cursor-pointer">Face the Sun</button>
+          className="press rounded-full bg-amber-300/14 px-3 py-2 text-sm text-amber-200 cursor-pointer">Face the Sun</button>
       </div>
       <canvas ref={canvasRef} tabIndex={0} aria-label="Perspective sky from the selected location. Drag or use arrow keys to look around."
-        className="w-full rounded-xl border border-slate-700 cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sky-300"
+        className="w-full rounded-2xl cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-white"
         style={{ height: 'min(52vh, 440px)', minHeight: 260, touchAction: 'none' }}
         onPointerDown={event => { event.currentTarget.focus(); event.currentTarget.setPointerCapture(event.pointerId); dragRef.current = { x: event.clientX, y: event.clientY }; }}
         onPointerMove={event => {
@@ -149,20 +149,20 @@ export function GroundSkyView({ city, currentDate, onUpdateDate, onClose }: {
       </canvas>
       <p className="text-xs text-slate-400 mt-2">Drag or use arrow keys to look around. North is 0°, east 90°, south 180°, west 270°. The view spans 90° horizontally.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-        <label className="text-sm">Heading <span className="text-sky-300 font-mono">{Math.round(view.heading) % 360}°</span>
+        <label className="text-sm">Heading <span className="text-sky-300 tabular-nums">{Math.round(view.heading) % 360}°</span>
           <input type="range" min="0" max="359" value={Math.round(view.heading) % 360}
             onChange={event => setView({ ...view, heading: Number(event.target.value) })} className="block w-full mt-2 accent-sky-400" />
         </label>
-        <label className="text-sm">Look up <span className="text-sky-300 font-mono">{Math.round(view.pitch)}°</span>
+        <label className="text-sm">Look up <span className="text-sky-300 tabular-nums">{Math.round(view.pitch)}°</span>
           <input type="range" min="-10" max="80" value={Math.round(view.pitch)}
             onChange={event => setView({ ...view, pitch: Number(event.target.value) })} className="block w-full mt-2 accent-sky-400" />
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2 my-4">
         {[['−1 day', -24], ['−1 hour', -1], ['+1 hour', 1], ['+1 day', 24]].map(([name, hours]) => (
-          <button key={name} onClick={() => shiftTime(Number(hours))} className="bg-slate-800 hover:bg-slate-700 rounded-lg px-3 py-2 text-xs cursor-pointer">{name}</button>
+          <button key={name} onClick={() => shiftTime(Number(hours))} className="press bg-white/8 hover:bg-white/12 rounded-full px-3 py-2 text-xs cursor-pointer">{name}</button>
         ))}
-        <span className="text-xs font-mono text-slate-400 ml-auto">{currentDate.toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
+        <span className="text-xs tabular-nums text-slate-400 ml-auto">{currentDate.toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
       </div>
       <label className="text-sm flex gap-2 items-center mb-3"><input type="checkbox" checked={seasonal}
         onChange={event => setSeasonal(event.target.checked)} className="accent-sky-400" /> Show seasonal paths</label>

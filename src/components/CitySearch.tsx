@@ -50,13 +50,13 @@ export function CitySearch({ cities, onSelect, selectedId, excludedCities = [] }
   return <div data-testid="city-search" className="space-y-3">
     <label htmlFor={id} className="block text-sm text-slate-400">Search cities</label>
     <input id={id} value={query} maxLength={100} onChange={event => setQuery(event.target.value)} placeholder="Any city, worldwide"
-      className="w-full rounded-xl border border-slate-600 bg-slate-950 px-3 py-3 text-base" autoComplete="off" spellCheck={false} />
+      className="atlas-field text-base" autoComplete="off" spellCheck={false} />
     <p role="status" className="text-xs text-slate-400">{status}</p>
     {/unavailable|timed out|limit reached/.test(status) && <button onClick={() => setAttempt(value => value + 1)} className="min-h-11 text-xs text-sky-300 underline cursor-pointer">Retry search</button>}
     <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-2 max-h-72 overflow-y-auto overscroll-contain">
       {matches.map(city => <button key={city.id} onClick={() => onSelect(city)} aria-pressed={selectedId === city.id}
-        className="min-h-11 rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2 text-sm text-left hover:bg-slate-700 cursor-pointer">
-        <span className="block text-sky-300 font-medium break-words">{city.name}</span>
+        className="press min-h-11 rounded-2xl bg-white/5 px-3 py-2 text-sm text-left hover:bg-white/10 cursor-pointer">
+        <span className="block text-white font-medium break-words">{city.name}</span>
         <span className="block text-xs text-slate-400 break-words">{city.country}</span>
       </button>)}
     </div>

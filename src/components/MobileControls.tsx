@@ -57,7 +57,7 @@ export function MobileControls({ cityLocked, onToggleCityLock, reducedMotion, cu
     onCameraPreset(preset);
     setSheet(null);
   };
-  const button = 'min-h-11 rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2 text-sm text-left hover:bg-slate-700 disabled:opacity-40 cursor-pointer';
+  const button = 'press min-h-11 rounded-2xl bg-white/8 px-3 py-2 text-sm text-left hover:bg-white/12 disabled:opacity-40 cursor-pointer';
   const titles: Record<Sheet, string> = {
     cities: 'Choose a city', city: selectedCity?.name ?? 'Location details', time: 'Time & playback',
     layers: 'Globe layers', tools: 'Atlas tools', moon: 'Moon phases',
@@ -67,46 +67,50 @@ export function MobileControls({ cityLocked, onToggleCityLock, reducedMotion, cu
   }) : '—';
   return (
     <div className="native-mobile-controls lg:hidden">
-      <header data-testid="mobile-header" className="fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-2 border-b border-slate-700/60 bg-slate-950/85 backdrop-blur-md px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <div className="min-w-0">
-          <h1 className="text-xs font-semibold text-white truncate">World Daylight Atlas</h1>
-          <p data-testid="utc-clock" className="text-[10px] font-mono text-slate-400">{currentDate.toISOString().slice(0, 10)} · {currentDate.toISOString().slice(11, 16)} UTC</p>
-          <LocalClock date={currentDate} />
+      <header data-testid="mobile-header" className="fixed top-0 inset-x-0 z-20 px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <div className="glass flex items-center justify-between gap-2 rounded-[22px] px-3 py-1.5">
+          <div className="min-w-0">
+            <h1 className="text-[13px] font-semibold tracking-tight text-white truncate">World Daylight Atlas</h1>
+            <p data-testid="utc-clock" className="text-[10px] tabular-nums text-slate-400">{currentDate.toISOString().slice(0, 10)} · {currentDate.toISOString().slice(11, 16)} UTC</p>
+            <LocalClock date={currentDate} className="text-[10px] tabular-nums text-slate-400" />
+          </div>
+          <button onClick={() => { onChangeViewMode(viewMode === '3d-globe' ? '2d-map' : '3d-globe'); setSheet(null); }}
+            aria-label={viewMode === '3d-globe' ? 'Switch to 2D map' : 'Switch to 3D globe'}
+            className="press shrink-0 min-h-11 min-w-11 rounded-full bg-white/10 text-xs font-semibold text-white cursor-pointer">
+            {viewMode === '3d-globe' ? '2D' : '3D'}
+          </button>
         </div>
-        <button onClick={() => { onChangeViewMode(viewMode === '3d-globe' ? '2d-map' : '3d-globe'); setSheet(null); }}
-          aria-label={viewMode === '3d-globe' ? 'Switch to 2D map' : 'Switch to 3D globe'}
-          className="shrink-0 min-h-11 min-w-11 rounded-xl bg-slate-800 text-xs text-sky-300 cursor-pointer">
-          {viewMode === '3d-globe' ? '2D' : '3D'}
-        </button>
       </header>
 
       <nav data-testid="mobile-navigation" aria-label="Mobile atlas controls"
-        className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-700/70 bg-slate-950/90 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
+        className="fixed bottom-0 inset-x-0 z-30 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="glass overflow-hidden rounded-[24px]">
         {selectedCity && solar && <button onClick={() => setSheet('city')}
           aria-label={`City details for ${selectedCity.name}`} aria-expanded={sheet === 'city'}
-          className="w-full min-h-11 px-4 flex items-center justify-between gap-3 border-b border-slate-800 text-xs cursor-pointer">
-          <span className="truncate font-semibold text-sky-300">{selectedCity.name}</span>
-          <span className="shrink-0 text-slate-400">{cityLocked ? 'Locked · ' : ''}{solar.elevation.toFixed(1)}° · Details ↑</span>
+          className="w-full min-h-11 px-4 flex items-center justify-between gap-3 text-xs cursor-pointer">
+          <span className="truncate font-semibold text-white">{selectedCity.name}</span>
+          <span className="shrink-0 text-slate-400">{cityLocked ? 'Locked · ' : ''}{solar.elevation.toFixed(1)}° · Details</span>
         </button>}
-        <div className="grid grid-cols-5 gap-1 px-1">
+        <div className="grid grid-cols-5 gap-1 px-1 pb-1">
           {[
             { id: 'cities', label: 'Cities', icon: MapPin }, { id: 'time', label: 'Time', icon: Clock },
           ].map(item => <button key={item.id} onClick={() => setSheet(item.id as Sheet)} aria-expanded={sheet === item.id}
-            className="min-h-14 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+            className={`press min-h-14 flex flex-col items-center justify-center gap-1 rounded-2xl text-[10px] cursor-pointer ${sheet === item.id ? 'bg-white/12 text-white' : 'text-slate-300'}`}>
             <item.icon size={18} /><span>{item.label}</span>
           </button>)}
           <button onClick={onTogglePlay} aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
-            className="min-h-14 flex flex-col items-center justify-center gap-1 text-[10px] text-amber-300 cursor-pointer">
+            className="press min-h-14 flex flex-col items-center justify-center gap-1 rounded-2xl text-[10px] text-amber-200 cursor-pointer">
             {isPlaying ? <Pause size={18} /> : <Play size={18} />}<span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
           <button onClick={() => setSheet('layers')} aria-expanded={sheet === 'layers'}
-            className="min-h-14 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+            className={`press min-h-14 flex flex-col items-center justify-center gap-1 rounded-2xl text-[10px] cursor-pointer ${sheet === 'layers' ? 'bg-white/12 text-white' : 'text-slate-300'}`}>
             <Layers size={18} /><span>Layers</span>
           </button>
           <button ref={toolsRef} onClick={() => setSheet('tools')} aria-expanded={sheet === 'tools'}
-            className="min-h-14 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+            className={`press min-h-14 flex flex-col items-center justify-center gap-1 rounded-2xl text-[10px] cursor-pointer ${sheet === 'tools' ? 'bg-white/12 text-white' : 'text-slate-300'}`}>
             <Menu size={18} /><span>Tools</span>
           </button>
+        </div>
         </div>
       </nav>
 
@@ -139,7 +143,7 @@ export function MobileControls({ cityLocked, onToggleCityLock, reducedMotion, cu
           <label className="block text-sm">Simulation time (UTC)
             <input type="datetime-local" value={currentDate.toISOString().slice(0, 16)} min="1900-01-01T00:00" max="2100-12-31T23:59"
               onChange={event => { const date = new Date(`${event.target.value}Z`); if (Number.isFinite(date.getTime())) onUpdateDate(date); }}
-              className="mt-2 w-full min-w-0 rounded-xl bg-slate-950 border border-slate-600 p-3 text-base" />
+              className="atlas-field mt-2 text-base" />
           </label>
           <div className="grid grid-cols-3 gap-2">
             <button className={button} onClick={() => onUpdateDate(stepUtcDays(currentDate, -1))}>−1 day</button>
@@ -159,11 +163,11 @@ export function MobileControls({ cityLocked, onToggleCityLock, reducedMotion, cu
         </div>}
 
         {sheet === 'layers' && <div className="space-y-1">
-          {LAYER_OPTIONS.map(([key, label]) => <label key={key} className="min-h-12 flex items-center justify-between gap-3 border-b border-slate-800 py-2 text-sm cursor-pointer">
-            {label}<input type="checkbox" disabled={key === 'autoRotate' && reducedMotion} checked={key === 'autoRotate' && reducedMotion ? false : layers[key]} onChange={event => onUpdateLayers({ [key]: event.target.checked })} className="w-5 h-5 accent-sky-400 shrink-0" />
+          {LAYER_OPTIONS.map(([key, label]) => <label key={key} className="min-h-12 flex items-center justify-between gap-3 border-b border-white/8 py-2 text-sm cursor-pointer">
+            {label}<input type="checkbox" disabled={key === 'autoRotate' && reducedMotion} checked={key === 'autoRotate' && reducedMotion ? false : layers[key]} onChange={event => onUpdateLayers({ [key]: event.target.checked })} className="atlas-switch" />
           </label>)}
           <label className="block pt-4 text-sm">Cloud opacity
-            <input type="range" min="0" max="1" step="0.1" value={layers.cloudOpacity} onChange={event => onUpdateLayers({ cloudOpacity: Number(event.target.value) })} className="mt-3 w-full accent-sky-400" />
+            <input type="range" min="0" max="1" step="0.1" value={layers.cloudOpacity} onChange={event => onUpdateLayers({ cloudOpacity: Number(event.target.value) })} className="mt-3 w-full accent-amber-200" />
           </label>
         </div>}
 

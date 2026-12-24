@@ -53,11 +53,11 @@ export function GlobeTour({ stops, progress, reducedMotion, currentDate, onProgr
       <div style={{ height: `${stops.length * 110}dvh` }} aria-hidden="true" />
     </div>
     <header className="absolute top-0 inset-x-0 pointer-events-none flex items-start justify-between gap-3 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-      <div className="rounded-xl bg-slate-950/85 px-3 py-2"><h1 className="text-sm font-semibold text-sky-300">Helix globe tour</h1>
+      <div className="glass rounded-[20px] px-3 py-2"><h1 className="text-sm font-semibold text-white">Helix globe tour</h1>
         <p className="text-xs text-slate-300">{reducedMotion ? 'Reduced motion · city steps' : 'Scroll or swipe to travel'} · {currentDate.toISOString().slice(0, 10)} UTC</p></div>
-      <button ref={exitRef} onClick={onClose} className="pointer-events-auto min-h-11 rounded-xl border border-slate-600 bg-slate-950/90 px-4 text-sm cursor-pointer">Exit tour</button>
+      <button ref={exitRef} onClick={onClose} className="glass press pointer-events-auto min-h-11 rounded-full px-4 text-sm cursor-pointer">Exit tour</button>
     </header>
-    <section aria-label="Tour stop" className="absolute bottom-0 inset-x-0 mx-auto max-w-xl rounded-t-2xl border border-slate-700 bg-slate-950/90 p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <section aria-label="Tour stop" className="glass absolute bottom-3 inset-x-3 mx-auto max-w-xl rounded-[24px] p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div aria-live="polite" aria-atomic="true"><p className="text-xs text-sky-300">Stop {stopIndex + 1} of {stops.length} · {city.country}</p>
         <h2 className="text-lg font-semibold">{city.name}</h2></div>
       <p className="text-xs text-slate-300 mt-1">{TOUR_NOTES[stopIndex]}</p>
@@ -66,9 +66,9 @@ export function GlobeTour({ stops, progress, reducedMotion, currentDate, onProgr
         <input aria-label="Tour progress" type="range" min="0" max={stops.length - 1} step="0.01" value={progress}
           onChange={event => go(Number(event.target.value))} className="block w-full min-h-8 accent-sky-400" /></label>
       <div className="flex justify-between items-center gap-3 text-xs">
-        <button disabled={stopIndex === 0} onClick={() => go(stopIndex - 1)} className="min-h-11 px-3 rounded-lg bg-slate-800 disabled:opacity-30 cursor-pointer">Previous stop</button>
+        <button disabled={stopIndex === 0} onClick={() => go(stopIndex - 1)} className="press min-h-11 px-3 rounded-full bg-white/10 disabled:opacity-30 cursor-pointer">Previous stop</button>
         <span className="text-slate-400">{Math.round(progress / (stops.length - 1) * 100)}%</span>
-        <button disabled={stopIndex === stops.length - 1} onClick={() => go(stopIndex + 1)} className="min-h-11 px-3 rounded-lg bg-slate-800 disabled:opacity-30 cursor-pointer">Next stop</button>
+        <button disabled={stopIndex === stops.length - 1} onClick={() => go(stopIndex + 1)} className="press min-h-11 px-3 rounded-full bg-white/10 disabled:opacity-30 cursor-pointer">Next stop</button>
       </div>
     </section>
   </div>;

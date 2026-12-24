@@ -282,7 +282,7 @@ function createLabelSprite(
 ): THREE.Sprite {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
-  const font = 'bold 36px "JetBrains Mono", monospace, sans-serif';
+  const font = '600 32px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   const padding = 24;
   ctx.font = font;
   const metrics = ctx.measureText(text);
@@ -1369,7 +1369,7 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
   }, [selectedCity, solarYear]);
 
   return (
-    <div className="relative w-full h-full select-none overflow-hidden bg-slate-950">
+    <div className="relative w-full h-full select-none overflow-hidden bg-[#0b0b0d]">
       {/* 3D WebGL Canvas Container */}
       <div
         ref={mountRef}
@@ -1399,24 +1399,24 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
 
       {!tour && interactionOptions.snapping && <div data-testid="globe-reticle" aria-hidden="true" className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="relative h-5 w-5 rounded-full border border-sky-200/30 text-sky-200/50 flex items-center justify-center text-xs">+
-          {snapLabel && <span className="absolute top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-950/80 px-2 py-1 text-[10px] text-sky-200">{snapLabel}</span>}
+          {snapLabel && <span className="glass absolute top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-1 text-[10px] text-white">{snapLabel}</span>}
         </div>
       </div>}
       {/* Selected Location / City Floating Panel with Interactive 3D Sun Path & Seasonal Controls */}
       {selectedCity && citySolar && (
-        <div data-testid="desktop-city-panel" style={tour ? { display: 'none' } : undefined} className="desktop-chrome hidden lg:block absolute top-20 right-6 z-20 pointer-events-auto bg-slate-900/92 backdrop-blur-md border border-slate-700/80 rounded-2xl p-4 shadow-2xl text-white w-80 max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain">
+        <div data-testid="desktop-city-panel" style={tour ? { display: 'none' } : undefined} className="glass desktop-chrome hidden lg:block absolute top-20 right-6 z-20 pointer-events-auto rounded-[24px] p-4 text-white w-80 max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain">
           {/* Header */}
           <div className="flex items-start justify-between gap-3 mb-2.5">
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                <h3 className="font-semibold text-base text-sky-400 truncate">{selectedCity.name}</h3>
+                <h3 className="font-semibold text-base text-white truncate">{selectedCity.name}</h3>
               </div>
               <p className="text-xs text-slate-400">{selectedCity.country}</p>
             </div>
             <button
               onClick={() => onSelectCity(null)}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-sm font-mono cursor-pointer transition-colors"
+              className="press text-slate-400 hover:text-white p-1 rounded-full hover:bg-white/10 text-sm cursor-pointer"
               title="Close panel"
             >
               ✕
@@ -1424,10 +1424,10 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
           </div>
 
           {/* Quick Metrics Grid */}
-          <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-slate-800">
+          <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-white/8">
             <div>
               <span className="text-slate-400 block text-[11px]">Coordinates</span>
-              <span className="font-mono text-slate-200">
+              <span className="tabular-nums text-slate-200">
                 {Math.abs(selectedCity.lat).toFixed(1)}°{selectedCity.lat >= 0 ? 'N' : 'S'},{' '}
                 {Math.abs(selectedCity.lng).toFixed(1)}°{selectedCity.lng >= 0 ? 'E' : 'W'}
               </span>
@@ -1444,13 +1444,13 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
             </div>
             <div>
               <span className="text-slate-400 block text-[11px]">Solar Elevation</span>
-              <span className="font-mono font-medium text-amber-400 font-bold">
+              <span className="tabular-nums font-semibold text-amber-300">
                 {citySolar.elevation.toFixed(1)}°
               </span>
             </div>
             <div>
               <span className="text-slate-400 block text-[11px]">Solar Azimuth</span>
-              <span className="font-mono font-medium text-slate-200">
+              <span className="tabular-nums font-medium text-slate-200">
                 {citySolar.azimuth.toFixed(1)}°
               </span>
             </div>
@@ -1459,7 +1459,7 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
           {selectedCity && <div className="mt-3"><PhotographyLight city={selectedCity} currentDate={currentDate} /></div>}
           {/* Interactive Seasonal Sun Path Comparison Section */}
           {seasonalMetrics.length > 0 && (
-            <div className="mt-3 bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 space-y-2">
+            <div className="mt-3 bg-white/5 rounded-2xl p-2.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-amber-300 flex items-center gap-1">
                   <span>☀️</span> Seasonal Sun Paths
@@ -1467,10 +1467,10 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
                 {onUpdateLayers && (
                   <button
                     onClick={() => onUpdateLayers({ showSeasonalPaths: !layers.showSeasonalPaths })}
-                    className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
+                    className={`press px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
                       layers.showSeasonalPaths
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                        : 'bg-slate-800 text-slate-400 border border-slate-700'
+                        ? 'bg-emerald-300/16 text-emerald-200'
+                        : 'bg-white/8 text-slate-400'
                     }`}
                     title="Toggle solstice and equinox trajectory arcs on the 3D globe"
                   >
@@ -1481,15 +1481,15 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
 
               <div className="space-y-1.5 text-[11px]">
                 {seasonalMetrics.map(milestone => (
-                  <div key={milestone.id} className="flex items-center justify-between p-1.5 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div key={milestone.id} className="flex items-center justify-between p-1.5 rounded-xl bg-white/5">
                     <div style={{ color: milestone.color }}>
                       <span className="font-semibold block">{milestone.name}</span>
-                      <span className="text-[10px] font-mono">{milestone.month + 1}/{milestone.day}</span>
+                      <span className="text-[10px] tabular-nums">{milestone.month + 1}/{milestone.day}</span>
                     </div>
                     <div className="flex items-center gap-2" style={{ color: milestone.color }}>
-                      <span className="font-mono font-bold">{milestone.peak.toFixed(1)}°</span>
+                      <span className="tabular-nums font-semibold">{milestone.peak.toFixed(1)}°</span>
                       {onSelectDate && <button onClick={() => onSelectDate(milestone.peakDate)}
-                        className="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer"
+                        className="press px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/16 cursor-pointer"
                         title={`Jump to ${milestone.name}`}>Jump →</button>}
                     </div>
                   </div>
@@ -1497,7 +1497,7 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
               </div>
 
               {/* Seasonal Range Altitude Swing Badge */}
-              <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-300 font-mono">
+              <div className="pt-1.5 border-t border-white/8 flex items-center justify-between text-[10px] text-slate-300 tabular-nums">
                 <span>Annual Altitude Range:</span>
                 <span className="text-amber-400 font-bold bg-amber-500/15 px-1.5 py-0.5 rounded">
                   Δ {(annualRange?.range ?? 0).toFixed(1)}° Swing
@@ -1510,14 +1510,14 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               onClick={() => onTriggerCameraPreset('focus-trajectory')}
-              className="py-1.5 px-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              className="press py-1.5 px-2 bg-amber-300/14 hover:bg-amber-300/22 text-amber-200 rounded-full text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
               title="View full diurnal & seasonal sky dome in 3D"
             >
               <span>☀️</span> 3D Sky Dome
             </button>
             <button
               onClick={() => onOpenDetails && onOpenDetails()}
-              className="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              className="press py-1.5 px-2 bg-white/8 hover:bg-white/12 text-slate-100 rounded-full text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
               title="Open full 24-hour solar trajectory altitude chart and twilight times"
             >
               <span>📊</span> Trajectory Chart
@@ -1526,7 +1526,7 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
 
           <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
             <span>Click 3D apexes to jump seasons</span>
-            <span className="text-sky-400 font-mono">
+            <span className="text-slate-200 tabular-nums">
               {currentDate.toLocaleTimeString('en-US', { timeZone: selectedCity.timezone, hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>

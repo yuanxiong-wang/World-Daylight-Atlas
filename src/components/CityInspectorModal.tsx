@@ -88,10 +88,10 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
   const currentDotY = getY(solarPos.elevation);
 
   return (
-    <div data-testid="city-inspector" className="atlas-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] overflow-y-auto">
+    <div data-testid="city-inspector" className="atlas-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md">
+      <div className="glass rounded-[24px] w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+        <div className="px-6 py-4 border-b border-white/8 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-white">{city.name}</h2>
@@ -99,7 +99,7 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
                 solarPos.phase === 'day' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
                 solarPos.phase === 'golden-hour' ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40' :
                 solarPos.phase.includes('twilight') ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' :
-                'bg-slate-800 text-slate-300 border border-slate-700'
+                'bg-white/8 text-slate-300'
               }`}>
                 {solarPos.phaseLabel}
               </span>
@@ -113,13 +113,13 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onFocusCityIn3D}
-              className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="press px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <span>🧭</span> Orbit In 3D
             </button>
             <button
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+              className="press text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
             >
               ✕
             </button>
@@ -130,50 +130,50 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
         <div className="p-6 space-y-4 text-slate-200 text-xs">
           {/* Times Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
+            <div className="bg-white/5 rounded-2xl p-3 text-center">
               <span className="text-slate-400 block text-[11px]">🌅 Sunrise</span>
-              <span className="text-base font-mono font-bold text-amber-400">
+              <span className="text-base tabular-nums font-bold text-amber-400">
                 {formatCityTime(solarTimes.sunrise)}
               </span>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
+            <div className="bg-white/5 rounded-2xl p-3 text-center">
               <span className="text-slate-400 block text-[11px]">☀️ Solar Noon</span>
-              <span className="text-base font-mono font-bold text-yellow-300">
+              <span className="text-base tabular-nums font-bold text-yellow-300">
                 {formatCityTime(solarTimes.solarNoon)}
               </span>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
+            <div className="bg-white/5 rounded-2xl p-3 text-center">
               <span className="text-slate-400 block text-[11px]">🌇 Sunset</span>
-              <span className="text-base font-mono font-bold text-orange-400">
+              <span className="text-base tabular-nums font-bold text-orange-400">
                 {formatCityTime(solarTimes.sunset)}
               </span>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
+            <div className="bg-white/5 rounded-2xl p-3 text-center">
               <span className="text-slate-400 block text-[11px]">⏱ Daylight Length</span>
-              <span className="text-base font-mono font-bold text-emerald-400">
+              <span className="text-base tabular-nums font-bold text-emerald-400">
                 {formatDayLength(solarTimes)}
               </span>
             </div>
           </div>
 
           {/* 24-Hour Solar Trajectory Chart with Seasonal Benchmark Overlays */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <div className="bg-white/5 rounded-2xl p-3.5 space-y-2">
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-semibold text-white block">24-Hour Sun Trajectory &amp; Seasonal Variation</span>
-                <span className="text-[11px] text-slate-400 font-mono">
+                <span className="text-[11px] text-slate-400 tabular-nums">
                   Current Alt: <strong className="text-amber-400">{solarPos.elevation.toFixed(1)}°</strong> • Az: {solarPos.azimuth.toFixed(1)}°
                 </span>
               </div>
               <button
                 onClick={() => setShowSeasonalCurves(!showSeasonalCurves)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer border ${
+                className={`press px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                   showSeasonalCurves
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'
+                    ? 'bg-amber-300/16 text-amber-200'
+                    : 'bg-white/8 text-slate-400'
                 }`}
               >
                 {showSeasonalCurves ? '🌿 Solstices Overlay Active' : '+ Show Solstices Overlay'}
@@ -217,7 +217,7 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
                   fill="#38bdf8"
                   fontSize={9}
                   textAnchor="end"
-                  fontFamily="monospace"
+                  fontFamily="inherit"
                 >
                   0°
                 </text>
@@ -242,7 +242,7 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
                         fill="#64748b"
                         fontSize={9}
                         textAnchor="middle"
-                        fontFamily="monospace"
+                        fontFamily="inherit"
                       >
                         {String(hr).padStart(2, '0')}:00
                       </text>
@@ -265,7 +265,7 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] border-t border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] border-t border-white/8">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="flex items-center gap-1 text-amber-300 font-semibold">
                   <span className="w-3 h-1 bg-yellow-300 rounded-full inline-block"></span> Today's Path
@@ -277,34 +277,34 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
                   </span>
                 ))}
               </div>
-              <span className="text-slate-400 font-mono">
+              <span className="text-slate-400 tabular-nums">
                 Annual Swing: <strong className="text-amber-400">Δ {annualRange.range.toFixed(1)}°</strong>
               </span>
             </div>
           </div>
 
           {/* Seasonal Daylight & Solar Elevation Comparison Table */}
-          <div className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-3 space-y-2">
+          <div className="bg-white/5 rounded-2xl p-3 space-y-2">
             <div className="font-semibold text-slate-300 flex items-center justify-between">
               <span>Seasonal Variation Profile (Solstices &amp; Equinoxes)</span>
-              <span className="text-[10px] text-amber-400 font-mono font-normal">
+              <span className="text-[10px] text-amber-400 tabular-nums font-normal">
                 Latitude: {Math.abs(city.lat).toFixed(1)}°
               </span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-[11px] font-mono">
+              <table className="w-full text-[11px] tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-700 text-slate-400 text-left">
+                  <tr className="border-b border-white/8 text-slate-400 text-left">
                     <th className="pb-1">Season</th>
                     <th className="pb-1">Date</th>
                     <th className="pb-1 text-right">Solar Noon Peak</th>
                     <th className="pb-1 text-right">Day Length</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-200">
+                <tbody className="divide-y divide-white/6 text-slate-200">
                   {seasonalData.map(milestone => (
-                    <tr key={milestone.id} className="hover:bg-slate-800/50">
+                    <tr key={milestone.id} className="hover:bg-white/5">
                       <td className="py-1 font-semibold" style={{ color: milestone.color }}>{milestone.name}</td>
                       <td className="py-1 text-slate-400">{formatSeasonDate(milestone.date)}</td>
                       <td className="py-1 text-right font-bold" style={{ color: milestone.color }}>
@@ -313,7 +313,7 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
                       <td className="py-1 text-right text-emerald-400">{formatDayLength(milestone.times)}</td>
                     </tr>
                   ))}
-                  <tr className="bg-slate-900/40">
+                  <tr className="bg-white/5">
                     <td className="py-1 text-yellow-300 font-bold">📍 Current Day</td>
                     <td className="py-1 text-slate-400">
                       {currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
@@ -332,23 +332,23 @@ export const CityInspectorModal: React.FC<CityInspectorModalProps> = ({
 
           {/* Twilight Periods */}
           <PhotographyLight city={city} currentDate={currentDate} />
-          <div className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-3 space-y-1.5 text-[11px]">
+          <div className="bg-white/5 rounded-2xl p-3 space-y-1.5 text-[11px]">
             <div className="text-slate-400 font-semibold mb-1">Twilight Transitions (Local Time):</div>
             <div className="flex justify-between text-slate-300">
               <span>Civil Twilight (-6°):</span>
-              <span className="font-mono text-sky-400">
+              <span className="tabular-nums text-sky-400">
                 Dawn {formatCityTime(solarTimes.civilDawn)} • Dusk {formatCityTime(solarTimes.civilDusk)}
               </span>
             </div>
             <div className="flex justify-between text-slate-300">
               <span>Nautical Twilight (-12°):</span>
-              <span className="font-mono text-indigo-400">
+              <span className="tabular-nums text-indigo-400">
                 Dawn {formatCityTime(solarTimes.nauticalDawn)} • Dusk {formatCityTime(solarTimes.nauticalDusk)}
               </span>
             </div>
             <div className="flex justify-between text-slate-300">
               <span>Astronomical Twilight (-18°):</span>
-              <span className="font-mono text-purple-400">
+              <span className="tabular-nums text-purple-400">
                 Dawn {formatCityTime(solarTimes.astronomicalDawn)} • Dusk {formatCityTime(solarTimes.astronomicalDusk)}
               </span>
             </div>

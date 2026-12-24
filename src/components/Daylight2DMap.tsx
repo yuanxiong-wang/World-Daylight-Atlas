@@ -258,10 +258,10 @@ export const Daylight2DMap: React.FC<Daylight2DMapProps> = ({
     ctx.fill();
 
     // Sun Label
-    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = '#fde047';
     ctx.fillText('☉ Subsolar Zenith', subX + 14, subY - 8);
-    ctx.font = '10px monospace';
+    ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = '#cbd5e1';
     ctx.fillText(`${subsolarPoint.declination.toFixed(1)}°N, ${subsolarPoint.lng.toFixed(1)}°E`, subX + 14, subY + 6);
 
@@ -336,9 +336,10 @@ export const Daylight2DMap: React.FC<Daylight2DMapProps> = ({
   const hoveredSolar = hoveredCoords ? getSolarPosition(hoveredCoords.lat, hoveredCoords.lng, currentDate) : null;
 
   return (
-    <div ref={containerRef} className="relative w-full h-full flex flex-col items-center justify-center p-4 bg-slate-950 overflow-hidden">
+    <div ref={containerRef} className="atlas-map-stage">
+      <div className="atlas-map-stack">
       {/* 2D Canvas */}
-      <div className="relative max-w-5xl w-full aspect-[2/1] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-900">
+      <div className="atlas-map-frame">
         <canvas
           ref={canvasRef}
           width={1800}
@@ -346,11 +347,33 @@ export const Daylight2DMap: React.FC<Daylight2DMapProps> = ({
           onClick={handleCanvasClick}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoveredCoords(null)}
-          className="w-full h-full object-cover cursor-crosshair"
+          className="block h-full w-full cursor-crosshair"
         />
 
+        {/* Hover Inspector Crosshair Info */}
+        {hoveredCoords && hoveredSolar && (
+          <div className="glass absolute bottom-3 right-3 rounded-2xl px-3 py-2 text-xs text-white pointer-events-none flex items-center gap-4">
+            <div>
+              <span className="text-slate-400 block text-[10px]">Position</span>
+              <span className="tabular-nums text-sky-400">
+                {Math.abs(hoveredCoords.lat).toFixed(1)}°{hoveredCoords.lat >= 0 ? 'N' : 'S'},{' '}
+                {Math.abs(hoveredCoords.lng).toFixed(1)}°{hoveredCoords.lng >= 0 ? 'E' : 'W'}
+              </span>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[10px]">Sun Elevation</span>
+              <span className="tabular-nums text-amber-400">{hoveredSolar.elevation.toFixed(1)}°</span>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[10px]">Status</span>
+              <span className="font-semibold text-slate-200">{hoveredSolar.phaseLabel}</span>
+            </div>
+          </div>
+        )}
+      </div>
+
         {/* Legend bar */}
-        <div className="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-lg px-3 py-1.5 flex items-center gap-3 text-[11px] text-slate-300 pointer-events-none">
+        <div className="glass atlas-map-legend rounded-2xl px-3 py-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-300 pointer-events-none">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Day
           </span>
@@ -370,27 +393,6 @@ export const Daylight2DMap: React.FC<Daylight2DMapProps> = ({
             <span className="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-600"></span> Night
           </span>
         </div>
-
-        {/* Hover Inspector Crosshair Info */}
-        {hoveredCoords && hoveredSolar && (
-          <div className="absolute top-3 right-3 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-white pointer-events-none shadow-xl flex items-center gap-4">
-            <div>
-              <span className="text-slate-400 block text-[10px]">Position</span>
-              <span className="font-mono text-sky-400">
-                {Math.abs(hoveredCoords.lat).toFixed(1)}°{hoveredCoords.lat >= 0 ? 'N' : 'S'},{' '}
-                {Math.abs(hoveredCoords.lng).toFixed(1)}°{hoveredCoords.lng >= 0 ? 'E' : 'W'}
-              </span>
-            </div>
-            <div>
-              <span className="text-slate-400 block text-[10px]">Sun Elevation</span>
-              <span className="font-mono text-amber-400">{hoveredSolar.elevation.toFixed(1)}°</span>
-            </div>
-            <div>
-              <span className="text-slate-400 block text-[10px]">Status</span>
-              <span className="font-semibold text-slate-200">{hoveredSolar.phaseLabel}</span>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

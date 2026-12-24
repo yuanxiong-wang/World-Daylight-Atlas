@@ -12,7 +12,6 @@ import {
   ChevronUp,
   BarChart3,
   Calendar,
-  Globe2,
   Moon,
 } from 'lucide-react';
 import { SubsolarPoint, GlobeLayerSettings, CityData, ViewMode, LunarPhaseType } from '../types';
@@ -22,6 +21,7 @@ import { stepUtcDays } from '../utils/globeInteraction';
 import { CitySearch } from './CitySearch';
 import { LocalClock } from './LocalClock';
 import { MoonPhaseBadge, MoonDiskSVG } from './MoonPhaseBadge';
+import { SegmentedControl } from './SegmentedControl';
 
 interface SolarHUDProps {
   reducedMotion: boolean;
@@ -99,16 +99,16 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
       {/* Top Bar Header (Compact & Minimal) */}
       <header className="desktop-chrome absolute top-4 left-4 right-4 z-20 hidden lg:flex items-center justify-between pointer-events-none gap-2">
         {/* Brand & Real-time Subsolar Metrics */}
-        <div className="pointer-events-auto bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 sm:px-4 py-2.5 shadow-xl flex items-center gap-3 sm:gap-4 text-white w-full sm:w-auto min-w-0">
+        <div className="glass pointer-events-auto rounded-[22px] px-3 sm:px-4 py-2.5 flex items-center gap-3 sm:gap-4 text-white w-full sm:w-auto min-w-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-sm">
+            <div className="w-8 h-8 rounded-full bg-amber-300/15 flex items-center justify-center text-amber-200 font-bold text-sm">
               ☉
             </div>
             <div>
-              <h1 className="text-sm font-bold tracking-tight text-white leading-none">
+              <h1 className="text-sm font-semibold tracking-tight text-white leading-none">
                 World Daylight Atlas
               </h1>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[10px] text-slate-400 tabular-nums">
                 Subsolar: {Math.abs(subsolarPoint.lat).toFixed(1)}°{subsolarPoint.lat >= 0 ? 'N' : 'S'},{' '}
                 {Math.abs(subsolarPoint.lng).toFixed(1)}°{subsolarPoint.lng >= 0 ? 'E' : 'W'} (δ={subsolarPoint.declination.toFixed(1)}°)
               </span>
@@ -118,20 +118,20 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
           <div className="hidden sm:block h-6 w-px bg-slate-800" />
 
           {/* UTC & Local Clock */}
-          <div className="hidden sm:grid grid-cols-2 items-center gap-x-3 gap-y-1 text-xs font-mono">
+          <div className="hidden sm:grid grid-cols-2 items-center gap-x-3 gap-y-1 text-xs tabular-nums">
             <div>
-              <span className="text-[10px] text-slate-400 block uppercase">UTC Time</span>
-              <span data-testid="utc-clock" className="text-sky-300 font-semibold">
+              <span className="text-[10px] text-slate-400 block uppercase tracking-wide">UTC Time</span>
+              <span data-testid="utc-clock" className="text-white font-semibold">
                 {currentDate.toISOString().slice(11, 19)}
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 block uppercase">Date</span>
-              <span className="text-slate-300 font-semibold">
+              <span className="text-[10px] text-slate-400 block uppercase tracking-wide">Date</span>
+              <span className="text-slate-200 font-semibold">
                 {currentDate.toISOString().slice(0, 10)}
               </span>
             </div>
-            <LocalClock date={currentDate} className="col-span-2 whitespace-nowrap text-xs font-mono font-semibold text-sky-300" />
+            <LocalClock date={currentDate} className="col-span-2 whitespace-nowrap text-xs tabular-nums font-semibold text-white" />
           </div>
         </div>
 
@@ -143,35 +143,19 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
         {/* View Toggle & Analytics Trigger */}
         <div className="pointer-events-auto flex items-center justify-end gap-2 w-full sm:w-auto">
           {/* View Mode Toggle */}
-          <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1 shadow-xl flex items-center text-xs">
-            <button
-              onClick={() => onChangeViewMode('3d-globe')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
-                viewMode === '3d-globe'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Globe2 className="w-3.5 h-3.5" />
-              <span>3D Globe</span>
-            </button>
-            <button
-              onClick={() => onChangeViewMode('2d-map')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
-                viewMode === '2d-map'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>2D Atlas Map</span>
-            </button>
+          <div className="glass rounded-full p-1">
+            <SegmentedControl
+              label="Map view"
+              value={viewMode}
+              onChange={onChangeViewMode}
+              options={[{ value: '3d-globe', label: '3D Globe' }, { value: '2d-map', label: '2D Atlas Map' }]}
+            />
           </div>
 
           {/* Solar Analytics Button */}
           <button
             onClick={onOpenAnalytics}
-            className="pointer-events-auto bg-slate-900/85 backdrop-blur-md hover:bg-slate-800 border border-slate-700/80 text-amber-400 hover:text-amber-300 px-3.5 py-2 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="glass press pointer-events-auto text-amber-200 hover:text-white px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <BarChart3 className="w-4 h-4" />
             <span className="hidden sm:inline">Solar Analytics</span>
@@ -184,9 +168,9 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
         className="desktop-chrome hidden lg:block fixed bottom-5 left-4 right-4 z-30 max-w-4xl mx-auto"
         style={{ right: viewMode === '3d-globe' && selectedCity ? '22.5rem' : '1rem' }}
       >
-        <div className="bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col text-slate-200 max-h-[calc(100dvh-13rem)]">
+        <div className="glass rounded-[24px] overflow-hidden flex flex-col text-slate-200 max-h-[calc(100dvh-13rem)]">
           {/* Dock Header Bar with Collapse Toggle & Navigation Tabs */}
-          <div className="shrink-0 px-4 py-2 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="shrink-0 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
             {/* Tabs */}
             <div className="flex flex-1 min-w-0 flex-wrap items-center gap-1">
               <button
@@ -194,9 +178,9 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   setActiveTab('timeline');
                   setIsCollapsed(false);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`press px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'timeline' && !isCollapsed
-                    ? 'bg-slate-800 text-sky-400 border border-slate-700'
+                    ? 'bg-white/14 text-white'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -209,9 +193,9 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   setActiveTab('layers');
                   setIsCollapsed(false);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`press px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'layers' && !isCollapsed
-                    ? 'bg-slate-800 text-sky-400 border border-slate-700'
+                    ? 'bg-white/14 text-white'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -225,9 +209,9 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                     setActiveTab('camera');
                     setIsCollapsed(false);
                   }}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`press px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'camera' && !isCollapsed
-                      ? 'bg-slate-800 text-sky-400 border border-slate-700'
+                      ? 'bg-white/14 text-white'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -241,9 +225,9 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   setActiveTab('cities');
                   setIsCollapsed(false);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`press px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'cities' && !isCollapsed
-                    ? 'bg-slate-800 text-sky-400 border border-slate-700'
+                    ? 'bg-white/14 text-white'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -256,9 +240,9 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   setActiveTab('lunar');
                   setIsCollapsed(false);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`press px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'lunar' && !isCollapsed
-                    ? 'bg-slate-800 text-amber-300 border border-slate-700'
+                    ? 'bg-white/14 text-white'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -270,7 +254,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
             {/* Collapse / Expand Toggle Button */}
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="shrink-0 text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 flex items-center gap-1 text-xs cursor-pointer"
+              className="press shrink-0 text-slate-400 hover:text-white px-2.5 py-1 rounded-full hover:bg-white/10 flex items-center gap-1 text-xs cursor-pointer"
               title={isCollapsed ? 'Show Controls (H)' : 'Hide Controls (H)'}
             >
               {isCollapsed ? (
@@ -294,7 +278,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
               <div className="space-y-3">
                 {/* 24-Hour Scrubber Slider */}
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-400">
+                  <div className="flex items-center justify-between text-xs tabular-nums text-slate-400">
                     <span>00:00 UTC</span>
                     <span className="text-amber-400 font-semibold">
                       Current Solar Time: {currentDate.toISOString().slice(11, 16)} UTC
@@ -308,7 +292,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                     step="1"
                     value={currentMinutesFromMidnight}
                     onChange={handleSliderChange}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400"
+                    className="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-amber-300"
                   />
                 </div>
 
@@ -318,10 +302,10 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={onTogglePlay}
-                      className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`press px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 cursor-pointer ${
                         isPlaying
-                          ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                          : 'bg-sky-600 hover:bg-sky-500 text-white'
+                          ? 'bg-amber-300 text-black'
+                          : 'bg-white text-black'
                       }`}
                     >
                       {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -329,14 +313,14 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                     </button>
 
                     {/* Speeds */}
-                    <div className="flex items-center bg-slate-800/80 rounded-lg p-0.5 border border-slate-700/60 font-mono">
+                    <div className="flex items-center rounded-full bg-white/8 p-0.5 tabular-nums">
                       {[1, 60, 300, 1800, 3600].map((s) => (
                         <button
                           key={s}
                           onClick={() => onChangeSpeed(s)}
-                          className={`px-2 py-1 rounded text-[11px] transition-colors cursor-pointer ${
+                          className={`press px-2 py-1 rounded-full text-[11px] cursor-pointer ${
                             playbackSpeed === s
-                              ? 'bg-sky-500 text-white font-bold'
+                              ? 'bg-white/16 text-white font-semibold'
                               : 'text-slate-400 hover:text-white'
                           }`}
                         >
@@ -347,7 +331,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                     <button
                       onClick={onResetToNow}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700/60 text-slate-300 hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+                      className="press px-2.5 py-1.5 rounded-full bg-white/8 hover:bg-white/12 text-slate-200 hover:text-white flex items-center gap-1 cursor-pointer"
                       title="Sync with current real-time UTC"
                     >
                       <RotateCcw className="w-3.5 h-3.5 text-sky-400" />
@@ -357,20 +341,20 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                   {/* Date Navigation & Shortcuts */}
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center bg-slate-800/80 rounded-lg border border-slate-700/60 px-1 py-0.5">
+                    <div className="flex items-center rounded-full bg-white/8 px-1 py-0.5">
                       <button
                         onClick={() => handleDayStep(-1)}
-                        className="px-2 py-0.5 text-slate-400 hover:text-white font-bold cursor-pointer"
+                        className="press px-2 py-0.5 text-slate-400 hover:text-white font-semibold cursor-pointer"
                         title="Step backward 1 day"
                       >
                         -1d
                       </button>
-                      <span className="px-2 font-mono text-slate-200 text-xs">
+                      <span className="px-2 tabular-nums text-slate-100 text-xs">
                         {currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
                       </span>
                       <button
                         onClick={() => handleDayStep(1)}
-                        className="px-2 py-0.5 text-slate-400 hover:text-white font-bold cursor-pointer"
+                        className="press px-2 py-0.5 text-slate-400 hover:text-white font-semibold cursor-pointer"
                         title="Step forward 1 day"
                       >
                         +1d
@@ -381,7 +365,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                 {reducedMotion && <p className="text-xs text-slate-400">Reduced motion: playback steps once per second; automatic rotation is off.</p>}
                 {/* Seasonal Solstices & Equinoxes Milestones Bar */}
-                <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="pt-2 border-t border-white/8 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5 text-slate-400 font-medium">
                     <span className="text-amber-400">🍂</span>
                     <span className="text-[11px] uppercase tracking-wider font-semibold">Seasonal Paths:</span>
@@ -391,7 +375,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                       <button
                         key={milestone.id}
                         onClick={() => handleJumpToSeason(milestone.date)}
-                        className="px-2 py-1 rounded-lg bg-slate-800/70 hover:bg-slate-700 border font-medium transition-colors cursor-pointer"
+                        className="press px-2 py-1 rounded-full bg-white/6 hover:bg-white/12 border font-medium cursor-pointer"
                         style={{ color: milestone.color, borderColor: milestone.color }}
                         title={`Jump to ${milestone.name}: ${milestone.date.toISOString()} (UTC)`}
                       >
@@ -402,27 +386,27 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                 </div>
 
                 {/* Lunar Ephemeris Strip */}
-                <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="pt-2 border-t border-white/8 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
                     <MoonDiskSVG illumination={lunarPhase.illumination} elongationDeg={lunarPhase.elongationDeg} size={22} />
                     <span className="font-semibold text-slate-100 flex items-center gap-1">
                       <span>{lunarPhase.glyph}</span> {lunarPhase.phaseName} ({lunarPhase.illumination}%)
                     </span>
-                    <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
+                    <span className="text-[11px] text-slate-400 tabular-nums hidden sm:inline">
                       • Age: {lunarPhase.ageDays}d / 29.5d • Elongation: {lunarPhase.elongationDeg}°
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-[11px]">
                     <button
                       onClick={() => onUpdateDate(lunarPhase.nextFullMoonDate)}
-                      className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium transition-colors cursor-pointer"
+                      className="press px-2.5 py-1 rounded-full bg-amber-300/12 hover:bg-amber-300/20 text-amber-200 font-medium cursor-pointer"
                       title="Jump simulation date to Next Full Moon"
                     >
                       🌕 Full Moon ({lunarPhase.daysToFullMoon}d)
                     </button>
                     <button
                       onClick={() => onUpdateDate(lunarPhase.nextNewMoonDate)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-medium transition-colors cursor-pointer"
+                      className="press px-2.5 py-1 rounded-full bg-white/8 hover:bg-white/12 text-slate-200 font-medium cursor-pointer"
                       title="Jump simulation date to Next New Moon"
                     >
                       🌑 New Moon ({lunarPhase.daysToNewMoon}d)
@@ -435,7 +419,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
             {/* TAB 2: EARTH LAYERS */}
             {activeTab === 'layers' && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showAtmosphere}
@@ -445,7 +429,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>Atmosphere Halo</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showNightLights}
@@ -455,7 +439,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>City Night Lights</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showClouds}
@@ -465,7 +449,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>Cloud Systems</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showTerminator}
@@ -475,7 +459,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>Terminator Boundary</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showTwilightBands}
@@ -485,7 +469,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>Twilight Circles (-6°/-12°/-18°)</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-amber-500/10 hover:bg-amber-500/20 p-2 rounded-xl border border-amber-500/40 text-amber-300 cursor-pointer">
+                <label className="flex items-center gap-2 bg-amber-300/10 hover:bg-amber-300/16 p-2 rounded-2xl text-amber-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showSunTrajectory}
@@ -495,7 +479,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span className="font-semibold">☀️ Today's Sun Path Arc</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 p-2 rounded-xl border border-emerald-500/40 text-emerald-300 cursor-pointer">
+                <label className="flex items-center gap-2 bg-emerald-300/10 hover:bg-emerald-300/16 p-2 rounded-2xl text-emerald-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showSeasonalPaths}
@@ -505,7 +489,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span className="font-semibold">🌿 Solstices &amp; Equinoxes</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showSubsolarPoint}
@@ -515,7 +499,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>Subsolar Zenith Marker</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showCities}
@@ -525,7 +509,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <span>City Markers</span>
                 </label>
 
-                <label className="flex items-center gap-2 bg-slate-800/50 hover:bg-slate-800 p-2 rounded-xl border border-slate-700/50 cursor-pointer">
+                <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 p-2 rounded-2xl cursor-pointer">
                   <input
                     type="checkbox"
                     checked={layers.showGraticule}
@@ -542,7 +526,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 <button
                   onClick={() => onTriggerCameraPreset('focus-trajectory')}
-                  className="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 p-2.5 rounded-xl text-left transition-colors cursor-pointer group"
+                  className="press bg-amber-300/10 hover:bg-amber-300/16 p-2.5 rounded-2xl text-left cursor-pointer group"
                 >
                   <span className="font-semibold text-amber-300 group-hover:text-amber-200 block">
                     ☀️ Focus Sun Sky Arc
@@ -552,7 +536,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                 <button
                   onClick={() => onTriggerCameraPreset('solar-view')}
-                  className="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 p-2.5 rounded-xl text-left transition-colors cursor-pointer group"
+                  className="press bg-white/5 hover:bg-white/10 p-2.5 rounded-2xl text-left cursor-pointer group"
                 >
                   <span className="font-semibold text-amber-400 group-hover:text-amber-300 block">
                     ☉ Subsolar View
@@ -562,7 +546,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                 <button
                   onClick={() => onTriggerCameraPreset('north-pole')}
-                  className="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 p-2.5 rounded-xl text-left transition-colors cursor-pointer group"
+                  className="press bg-white/5 hover:bg-white/10 p-2.5 rounded-2xl text-left cursor-pointer group"
                 >
                   <span className="font-semibold text-sky-400 group-hover:text-sky-300 block">
                     ❄️ Arctic / North Pole
@@ -572,7 +556,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                 <button
                   onClick={() => onTriggerCameraPreset('south-pole')}
-                  className="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 p-2.5 rounded-xl text-left transition-colors cursor-pointer group"
+                  className="press bg-white/5 hover:bg-white/10 p-2.5 rounded-2xl text-left cursor-pointer group"
                 >
                   <span className="font-semibold text-sky-400 group-hover:text-sky-300 block">
                     🐧 Antarctic / South Pole
@@ -582,7 +566,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
 
                 <button
                   onClick={() => onTriggerCameraPreset('equator-view')}
-                  className="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 p-2.5 rounded-xl text-left transition-colors cursor-pointer group"
+                  className="press bg-white/5 hover:bg-white/10 p-2.5 rounded-2xl text-left cursor-pointer group"
                 >
                   <span className="font-semibold text-emerald-400 group-hover:text-emerald-300 block">
                     🌐 Equator Profile
@@ -600,7 +584,7 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
             {/* TAB 5: LUNAR CYCLE & EPHEMERIS */}
             {activeTab === 'lunar' && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-white/5 p-2.5 rounded-2xl">
                   <div className="flex items-center gap-3">
                     <MoonDiskSVG
                       illumination={lunarPhase.illumination}
@@ -610,11 +594,11 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                     <div>
                       <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
                         <span>{lunarPhase.glyph}</span> {lunarPhase.phaseName}{' '}
-                        <span className="text-amber-400 font-mono font-semibold">
+                        <span className="text-amber-300 tabular-nums font-semibold">
                           ({lunarPhase.illumination}% Illumination)
                         </span>
                       </h3>
-                      <p className="text-[11px] text-slate-400 font-mono">
+                      <p className="text-[11px] text-slate-400 tabular-nums">
                         Moon Age: {lunarPhase.ageDays}d / 29.53d • Sun-Moon Angle: {lunarPhase.elongationDeg}°
                       </p>
                     </div>
@@ -623,13 +607,13 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                   <div className="flex items-center gap-2 text-xs">
                     <button
                       onClick={() => onUpdateDate(lunarPhase.nextFullMoonDate)}
-                      className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                      className="press px-2.5 py-1.5 rounded-full bg-amber-300/14 hover:bg-amber-300/22 text-amber-200 font-semibold cursor-pointer flex items-center gap-1"
                     >
                       <span>🌕</span> Full Moon in {lunarPhase.daysToFullMoon}d →
                     </button>
                     <button
                       onClick={() => onUpdateDate(lunarPhase.nextNewMoonDate)}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                      className="press px-2.5 py-1.5 rounded-full bg-white/8 hover:bg-white/12 text-slate-100 font-semibold cursor-pointer flex items-center gap-1"
                     >
                       <span>🌑</span> New Moon in {lunarPhase.daysToNewMoon}d →
                     </button>
@@ -652,17 +636,17 @@ export const SolarHUD: React.FC<SolarHUDProps> = ({
                     return (
                       <div
                         key={p.type}
-                        className={`p-2 rounded-xl border transition-all flex flex-col items-center justify-center ${
+                        className={`p-2 rounded-2xl flex flex-col items-center justify-center ${
                           isCurrent
-                            ? 'bg-amber-500/20 border-amber-500/80 shadow-lg text-amber-300'
-                            : 'bg-slate-800/40 border-slate-700/50 text-slate-300'
+                            ? 'bg-amber-300/16 text-amber-200'
+                            : 'bg-white/5 text-slate-300'
                         }`}
                       >
                         <MoonDiskSVG illumination={p.ill} elongationDeg={p.deg} size={22} />
                         <span className="text-[11px] font-semibold mt-1 truncate w-full block">
                           {p.name}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[10px] text-slate-400 tabular-nums">
                           {p.deg}°
                         </span>
                         {isCurrent && (

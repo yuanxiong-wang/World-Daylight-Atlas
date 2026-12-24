@@ -74,7 +74,7 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
       {/* Clickable Badge */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="pointer-events-auto bg-slate-900/85 backdrop-blur-md hover:bg-slate-850 border border-slate-700/80 rounded-xl px-3 py-2 shadow-xl flex items-center gap-2.5 text-white transition-all cursor-pointer group"
+        className="glass press pointer-events-auto rounded-full px-3 py-2 flex items-center gap-2.5 text-white cursor-pointer group"
         title="View Lunar Phase and Moon Ephemeris"
       >
         <MoonDiskSVG
@@ -87,11 +87,11 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
             <span className="text-xs font-semibold text-slate-100 group-hover:text-amber-300 transition-colors">
               {lunar.phaseName}
             </span>
-            <span className="text-[10px] text-amber-400 font-mono font-bold">
+            <span className="text-[10px] text-amber-300 tabular-nums font-semibold">
               {lunar.illumination}%
             </span>
           </div>
-          <span className="text-[10px] text-slate-400 font-mono block">
+          <span className="text-[10px] text-slate-400 tabular-nums block">
             Day {lunar.ageDays} / 29.5d
           </span>
         </div>
@@ -99,8 +99,8 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
 
       {/* Expandable Lunar Details Popover */}
       {isOpen && (
-        <div className="absolute top-12 right-0 sm:left-0 sm:right-auto z-40 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-4 shadow-2xl text-white w-72 animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-start justify-between pb-2 border-b border-slate-800">
+        <div className="glass absolute top-12 right-0 sm:left-0 sm:right-auto z-40 rounded-[22px] p-4 text-white w-72">
+          <div className="flex items-start justify-between pb-2 border-b border-white/8">
             <div className="flex items-center gap-2">
               <MoonDiskSVG
                 illumination={lunar.illumination}
@@ -118,7 +118,7 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-xs font-mono"
+              className="press text-slate-400 hover:text-white p-1 rounded-full hover:bg-white/10 text-xs"
             >
               ✕
             </button>
@@ -132,7 +132,7 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
                 <span>Full Moon</span>
                 <span>New Moon</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden relative">
+              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden relative">
                 <div
                   className="h-full bg-gradient-to-r from-slate-700 via-amber-400 to-slate-700 rounded-full transition-all"
                   style={{ width: `${(lunar.ageDays / 29.53) * 100}%` }}
@@ -141,8 +141,8 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
             </div>
 
             {/* Upcoming Milestones */}
-            <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
-              <div className="bg-slate-800/60 rounded-lg p-2 border border-slate-700/50">
+            <div className="grid grid-cols-2 gap-2 pt-1 tabular-nums text-[11px]">
+              <div className="bg-white/5 rounded-2xl p-2">
                 <span className="text-[10px] text-slate-400 block font-sans">🌕 Next Full Moon</span>
                 <span className="text-amber-300 font-semibold">
                   {lunar.daysToFullMoon === 0 ? 'Today' : `in ${lunar.daysToFullMoon}d`}
@@ -152,7 +152,7 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
                 </span>
               </div>
 
-              <div className="bg-slate-800/60 rounded-lg p-2 border border-slate-700/50">
+              <div className="bg-white/5 rounded-2xl p-2">
                 <span className="text-[10px] text-slate-400 block font-sans">🌑 Next New Moon</span>
                 <span className="text-sky-300 font-semibold">
                   {lunar.daysToNewMoon === 0 ? 'Today' : `in ${lunar.daysToNewMoon}d`}
@@ -164,9 +164,9 @@ export const MoonPhaseBadge: React.FC<MoonPhaseBadgeProps> = ({ currentDate }) =
             </div>
 
             {/* Solar-Lunar Elongation */}
-            <div className="flex justify-between items-center pt-1 text-[11px] text-slate-300 border-t border-slate-800">
+            <div className="flex justify-between items-center pt-1 text-[11px] text-slate-300 border-t border-white/8">
               <span className="text-slate-400">Sun-Moon Elongation:</span>
-              <span className="font-mono text-emerald-400 font-semibold">{lunar.elongationDeg}°</span>
+              <span className="tabular-nums text-emerald-300 font-semibold">{lunar.elongationDeg}°</span>
             </div>
           </div>
         </div>
